@@ -115,6 +115,7 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
 .meal input{width:28px;height:28px;min-height:28px;accent-color:var(--red);margin:auto}
 .meal small{color:#555;display:block;font-size:14px}
 .meal .k{font-weight:700;text-align:right;font-size:15px;white-space:nowrap}
+.rcp{min-height:36px;padding:4px 12px;margin-top:6px;font-size:14px;background:var(--red);color:#fff}
 .prog{height:14px;background:rgba(255,255,255,.2);border-radius:7px;overflow:hidden;margin:6px 0 16px}
 .prog i{display:block;height:100%;background:#fff;width:0}
 </style>
@@ -144,7 +145,7 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
     <p class="mut">Each day is scaled to your calorie target. Swap like for like whenever you need to: chicken for tofu, rice for potatoes or noodles.</p>
     <div class="chips" id="wkChips" role="toolbar" aria-label="Day of week"></div>
     <div class="plan" id="wkPlan"></div>
-    <div class="prep"><b>Sunday prep, about 90 minutes:</b> cook all the rice for the week, bake or pan-fry the chicken for 5 lunch bowls with teriyaki (soy, honey, garlic, ginger) and pack them in containers. Make tomorrow's overnight oats each night in 2 minutes.</div>
+    <div class="prep"><b>Sunday prep, about 90 minutes:</b> cook all the rice for the week, bake or pan-fry the chicken for 5 lunch bowls with teriyaki (soy, honey, garlic, ginger) and pack them in containers. Freeze the Thursday and Friday boxes and move each to the fridge the night before. Make tomorrow's overnight oats each night in 2 minutes. Tap Recipe on any meal for the method.</div>
   </div>
 </section>
 
@@ -328,6 +329,7 @@ label{font-size:14px;color:var(--mut);display:block}
   <div class="box">
     <div class="gh"><h3 id="gTitle"></h3><button class="sec" id="gClose" aria-label="Close guide">Close</button></div>
     <svg id="gSvg" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <div id="gIng"></div>
     <ol id="gSteps"></ol>
     <p id="gAvoid"></p>
   </div>
@@ -520,6 +522,7 @@ function openGuide(k){
  $('gTitle').textContent=e[0];
  $('gSteps').innerHTML=st.slice(0,-1).map(x=>`<li>${esc(x)}</li>`).join('');
  $('gAvoid').innerHTML='<b>Avoid:</b> '+esc(st[st.length-1]);
+ $('gIng').innerHTML='';$('gSvg').style.display='';
  $('guide').classList.add('open');$('gClose').focus();
  const svg=$('gSvg'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  cancelAnimationFrame(raf);
@@ -531,7 +534,7 @@ function openGuide(k){
  };
  raf=requestAnimationFrame(frame);
 }
-function closeGuide(){cancelAnimationFrame(raf);$('guide').classList.remove('open')}
+function closeGuide(){cancelAnimationFrame(raf);$('gSvg').style.display='';$('guide').classList.remove('open')}
 function fig(tp,eq,u){
  const A=tp.a,B=tp.b,p=A.map((v,i)=>v+(B[i]-v)*u);
  const pt=i=>[p[i*2],p[i*2+1]];
@@ -592,6 +595,50 @@ const M={
  beef:['Beef and broccoli with rice',730,45,{bf:180,rice:75,broc:150,soy:15,gg:1}],
  tofu:['Tofu and egg fried rice',650,35,{tofu:1,egg:2,rice:75,veg:100,soy:15,gon:1}]
 };
+const RC={
+ oats:['5 min, the night before',['Put the oats and whey in a jar or container and stir them dry so the whey doesn\'t clump.','Pour in the milk and stir well.','Slice in half the banana, seal, and refrigerate overnight. It keeps 2 days.','In the morning, top with the rest of the banana. Eat cold, or microwave 1–2 minutes.'],'Make 2 at once to save time.'],
+ eggb:['10 min',['Put the bread in the toaster.','Heat a non-stick pan on medium with a little oil or butter.','Crack in the eggs and scramble gently for 2–3 minutes, until set with no runny white. Or fry them.','Serve on the toast with the banana and a glass of milk.'],'Season with salt, pepper or a splash of soy sauce.'],
+ bowl:['40 min for 5 boxes, on Sunday',['Rice: rinse it, add 1.5 cups of water per cup of rice, bring to a boil, then cover on the lowest heat for 15 minutes and rest 10 minutes.','Cut the chicken thighs into bite-size pieces.','Teriyaki sauce: mix the soy sauce, honey, and grated garlic and ginger.','Pan-fry the chicken in a little oil on medium-high for 6–8 minutes until browned and cooked to 74°C (165°F) inside, with no pink. Add the sauce for the last minute until sticky. Or bake at 200°C (400°F) for 20–25 minutes.','Microwave or stir-fry the frozen veg for 4–5 minutes.','Divide the rice, chicken and veg into 5 containers. Let them cool, then refrigerate within 2 hours.'],'Food safety: eat fridge boxes within 3 days. Freeze the Thursday and Friday boxes and move each to the fridge the night before. Reheat until steaming hot all the way through.'],
+ frice:['15 min',['Use cold rice from the fridge, not fresh. Cook extra on Sunday.','Heat oil in a wok or large pan on high. Scramble the eggs, then push them to one side.','Add the frozen veg and edamame and fry 3–4 minutes.','Add the rice, break up the clumps and fry 3–4 minutes until hot.','Mix in the eggs, soy sauce and sliced green onion.'],'Cooked rice should be cooled and refrigerated within 2 hours and eaten within a day or two.'],
+ snack:['2 min',['Spoon the yogurt into a bowl.','Add the frozen berries. Leave 5 minutes to soften, or microwave 30 seconds.','Drizzle with the honey.'],'Plain Greek yogurt has about twice the protein of regular yogurt.'],
+ shake:['3 min',['Put the milk in the blender first, then the whey, peanut butter and oats.','Blend for 30–45 seconds until smooth.','No blender? Use a shaker bottle and skip the oats, or eat them separately.'],'Drink it within an hour or two of training, before or after. Timing matters less than hitting your daily protein.'],
+ sal:['20 min',['Thaw the salmon in the fridge overnight, or sealed in a bag in cold water for 30 minutes. Start the rice, or reheat prepped rice.','Pat the salmon dry. Pan-fry skin side down on medium-high for 4 minutes, flip and cook 3–4 minutes more. Or bake at 200°C (400°F) for 12–15 minutes.','Cook until it flakes easily and reaches 70°C (158°F) inside.','In the last minute, add the soy sauce and honey to the pan and spoon it over the fish.','Meanwhile halve the bok choy and stir-fry or steam it for 3 minutes, and microwave the edamame for 3 minutes.'],'Thick fillets take longer. Check the thickest part.'],
+ tchk:['25 min',['Start the rice, or reheat prepped rice.','Pan-fry whole chicken thighs in a little oil on medium for 6–7 minutes per side, until cooked to 74°C (165°F) inside with clear juices.','Add the soy sauce and honey for the last minute and turn the chicken to glaze it.','Halve the bok choy and stir-fry or steam it for 3 minutes.','Slice the chicken and serve over the rice with the bok choy.'],'Thighs stay juicy even if slightly overcooked, which makes them hard to mess up.'],
+ nood:['20 min',['Cook the noodles as the pack says, then drain and rinse.','Slice the chicken thinly and stir-fry in oil on high for 5–6 minutes until cooked to 74°C (165°F), with no pink.','Add the garlic, ginger and frozen veg and fry 3–4 minutes.','Add the noodles, soy sauce and a splash of water. Toss for 1–2 minutes.','Top with sliced green onion.'],'A teaspoon of chili flakes or sriracha adds heat for almost no calories.'],
+ beef:['20 min',['Start the rice, or reheat prepped rice.','Brown the beef in a hot pan, breaking it up, for 6–8 minutes until no pink remains and it reaches 71°C (160°F). Drain off extra fat.','Add the garlic, ginger, frozen broccoli and 2 tbsp water. Cover for 4 minutes.','Stir in the soy sauce and serve over the rice.'],'A teaspoon of honey in the sauce makes it taste like takeout.'],
+ tofu:['20 min',['Press the tofu for 10 minutes between paper towels under a heavy pan, then cut into cubes.','Fry the tofu in oil on medium-high for about 8 minutes until golden, then set aside.','Scramble the eggs in the same pan, add the frozen veg and fry 3 minutes.','Add cold rice and fry 4 minutes until hot.','Return the tofu, add the soy sauce and green onion, and toss.'],'Use rice cooked the day before. Fresh rice turns mushy.']
+};
+const fq=(id,q)=>{const r=v=>Math.round(v),h=v=>(Math.round(v*2)/2).toString().replace('.5','½').replace(/^0½/,'½');
+ const g={chk:1,bf:1,sal:1,ber:1,veg:1,broc:1,eda:1,yog:1,nood:1};
+ if(g[id])return r(q/5)*5+' g';
+ if(id==='rice')return r(q/5)*5+' g dry (about '+h(q/75)+' cup cooked)';
+ if(id==='oat')return r(q/5)*5+' g (about '+h(q/90)+' cup)';
+ if(id==='milk')return r(q/10)*10+' ml (about '+h(q/250)+' cup)';
+ if(id==='pb')return h(q/16)+' tbsp';
+ if(id==='whey')return h(q/30)+' scoop';
+ if(id==='soy')return h(q/15)+' tbsp';
+ if(id==='hon')return h(q/7)+' tsp';
+ if(id==='egg')return Math.max(1,r(q))+'';
+ if(id==='ban')return h(q)+'';
+ if(id==='tofu')return h(q)+' block';
+ if(id==='bok')return '½ bunch';
+ if(id==='brd')return Math.max(1,r(q))+' slices';
+ if(id==='gon')return '1–2 stalks';
+ if(id==='gg')return '1 clove garlic and a thumb of ginger';
+ return r(q)+'';
+};
+const ingName={chk:'Chicken thighs',bf:'Lean ground beef',sal:'Salmon fillet',ber:'Frozen berries',veg:'Frozen stir-fry veg',broc:'Frozen broccoli',eda:'Frozen edamame',yog:'Greek yogurt',nood:'Dried noodles',rice:'Rice',oat:'Oats',milk:'Milk',pb:'Peanut butter',whey:'Whey',soy:'Soy sauce',hon:'Honey',egg:'Eggs',ban:'Banana',tofu:'Firm tofu',bok:'Bok choy',brd:'Bread',gon:'Green onion',gg:'Garlic and ginger'};
+function openRecipe(m,sc){
+ const [title,kc,pr,ing]=M[m],[time,steps,tip]=RC[m];
+ $('gTitle').textContent=title.replace(/ \(.*\)/,'');
+ $('gSvg').style.display='none';
+ let batch='';
+ if(m==='bowl')batch=`<p class="mut">Sunday batch for 5 boxes: about ${Math.round(ing.chk*sc*5/50)*50} g chicken and ${Math.round(ing.rice*sc*5/25)*25} g dry rice.</p>`;
+ $('gIng').innerHTML=`<p class="mut">${esc(time)} · ${Math.round(kc*sc)} kcal · ${Math.round(pr*sc)} g protein per serving</p><h4 style="margin:10px 0 4px">Ingredients (1 serving)</h4><ul style="margin:0 0 10px;padding-left:20px">${Object.keys(ing).map(id=>`<li>${esc(ingName[id])}: ${esc(fq(id,ing[id]*sc))}</li>`).join('')}</ul>${batch}<h4 style="margin:10px 0 4px">Method</h4>`;
+ $('gSteps').innerHTML=steps.map(x=>`<li>${esc(x)}</li>`).join('');
+ $('gAvoid').innerHTML='<b>Tip:</b> '+esc(tip);
+ $('guide').classList.add('open');$('gClose').focus();
+}
 const SLOT=['Breakfast','Lunch','Snack','Shake','Dinner'];
 const WK=[['oats','bowl','snack','shake','sal'],['oats','bowl','snack','shake','nood'],['oats','bowl','snack','shake','beef'],['oats','bowl','snack','shake','sal'],['oats','bowl','snack','shake','nood'],['eggb','frice','snack','shake','beef'],['eggb','frice','snack','shake','tofu']];
 const dayMeals=d=>WK[d].map(m=>S.budget==='1'&&m==='sal'?'tchk':m);
@@ -611,7 +658,7 @@ function drawFuel(){
  $('macros').innerHTML=[['Calories',T0.cal,'kcal'],['Protein',T0.p,'g'],['Carbs',T0.c,'g'],['Fat',T0.fat,'g'],['Water',T0.water,'litres']].map(m=>`<div><span>${m[0]}</span><b>${m[1]}</b><span>${m[2]}</span></div>`).join('');
  $('todayMealsH').textContent=`Today's meals (${DAYN[d]})`;
  const ate=S.eaten[today()]||[];
- $('meals').innerHTML=ms.map((m,i)=>`<label class="meal"><input type="checkbox" data-m="${i}" ${ate.includes(i)?'checked':''}><span><b>${SLOT[i]}</b><small>${esc(M[m][0])}${Math.abs(sc-1)>0.05?` · ×${sc.toFixed(2)} portion`:''}</small></span><span class="k">${Math.round(M[m][1]*sc)} kcal<br>${Math.round(M[m][2]*sc)} g P</span></label>`).join('');
+ $('meals').innerHTML=ms.map((m,i)=>`<div class="meal"><input type="checkbox" data-m="${i}" ${ate.includes(i)?'checked':''} aria-label="Ate ${SLOT[i]}"><span><b>${SLOT[i]}</b><small>${esc(M[m][0])}${Math.abs(sc-1)>0.05?` · ×${sc.toFixed(2)} portion`:''}</small><button class="rcp" data-r="${m}" data-d="${d}">Recipe</button></span><span class="k">${Math.round(M[m][1]*sc)} kcal<br>${Math.round(M[m][2]*sc)} g P</span></div>`).join('');
  const kc=ate.reduce((a,i)=>a+M[ms[i]][1]*sc,0),pr=ate.reduce((a,i)=>a+M[ms[i]][2]*sc,0);
  $('eatenTxt').textContent=`Eaten so far: ${Math.round(kc)} of ${T0.cal} kcal, ${Math.round(pr)} of ${T0.p} g protein`;
  $('eatenBar').style.width=Math.min(100,kc/T0.cal*100)+'%';
@@ -619,7 +666,7 @@ function drawFuel(){
 function drawWeek(){
  $('wkChips').innerHTML=DAYN.map((n,i)=>`<button aria-pressed="${i===wkSel}" data-d="${i}">${n}${i===di()?' •':''}</button>`).join('');
  const sc=scale(wkSel),ms=dayMeals(wkSel);
- $('wkPlan').innerHTML=ms.map((m,i)=>`<div class="pm"><b>${SLOT[i]}</b><span>${esc(M[m][0])}</span><span>${Math.round(M[m][1]*sc)} kcal · ${Math.round(M[m][2]*sc)} g P</span></div>`).join('');
+ $('wkPlan').innerHTML=ms.map((m,i)=>`<div class="pm"><b>${SLOT[i]}</b><span>${esc(M[m][0])}<br><button class="rcp" data-r="${m}" data-d="${wkSel}">Recipe</button></span><span>${Math.round(M[m][1]*sc)} kcal · ${Math.round(M[m][2]*sc)} g P</span></div>`).join('');
 }
 
 // ---------- Shopping
@@ -748,6 +795,7 @@ $('guide').addEventListener('click',e=>{if(e.target.id==='guide')closeGuide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide()});
 $('finish').addEventListener('click',finish);
 $('meals').addEventListener('change',e=>{const i=+e.target.dataset.m,d=today();let a=S.eaten[d]||[];a=e.target.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);S.eaten={[d]:a};save();drawFuel()});
+['meals','wkPlan'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.rcp');if(b)openRecipe(b.dataset.r,scale(+b.dataset.d))}));
 $('wkChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wkSel=+b.dataset.d;drawWeek()});
 const shopEv=e=>{const t=e.target;if(t.dataset.t){S.ticks[t.dataset.t]=t.checked;save();t.closest('.it').classList.toggle('done',t.checked)}};
 ['shopList','pantryList'].forEach(id=>{$(id).addEventListener('change',e=>{const t=e.target;if(t.dataset.p){S.prices[t.dataset.p]=t.value;save();drawShop()}else shopEv(e)})});
