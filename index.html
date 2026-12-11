@@ -60,6 +60,8 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
 #mSpin{background:#1ed760;color:#000;flex:none;min-width:84px}
 .mbar{margin-top:10px}
 .mbar .btn{background:#fff;color:#000;width:100%}
+.mweb{display:block;text-align:center;color:#b3b3b3;font-size:14px;padding:10px 0 2px}
+[hidden]{display:none!important}
 .music details{margin-top:8px}.music summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#ccc}
 .music .chips button{color:#fff}
 .music .chips button[aria-pressed=true]{background:#1ed760;color:#000;border-color:#1ed760}
@@ -114,7 +116,7 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
   <div class="w">
     <div class="music">
       <div class="mtop"><div><span class="mut">Gym music</span><b id="mName">Tap spin for a playlist</b><small id="mVibe"></small></div><button id="mSpin">Spin</button></div>
-      <div class="mbar"><a class="btn" id="mOpen" href="https://open.spotify.com/search/workout/playlists" target="_blank" rel="noopener">Open in Spotify</a><details><summary>Style and my playlists</summary>
+      <div class="mbar"><a class="btn" id="mOpen" href="spotify:playlist:37i9dQZF1DX76Wlfdnj7AP" hidden>Open in Spotify app</a><a id="mWeb" class="mweb" href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP" target="_blank" rel="noopener" hidden>App not opening? Open in browser</a><details><summary>Style and my playlists</summary>
         <div class="chips" id="mStyles" role="toolbar" aria-label="Music style"></div>
         <div class="row"><input id="mAddName" placeholder="Playlist name" aria-label="Your playlist name"><input id="mAddUrl" placeholder="Spotify playlist link" aria-label="Spotify playlist link" inputmode="url"><button id="mAdd" class="sec">Add</button></div>
         <p class="mut" id="mMsg">In Spotify, tap ⋯ on a playlist, then Share, then Copy link, and paste it here.</p>
@@ -503,30 +505,28 @@ const P={
 const MG=[['Chest',['bp','idb','fly','pup']],['Back',['pu','row','lat','cr','fp']],['Shoulders',['ohp','sdp','lr','rdf','fp']],['Arms',['cu','hc','pd','ot','dip']],['Legs',['sq','rdl','lp','bss','lc','ca']],['Glutes',['ht','rdl','bss','gb']],['Core',['pl','hlr','crn','mc','sup']]];
 const HW=[['Full body',['bws','pup','lun','sup','gb','pl'],'No equipment. 30–40 minutes.'],['Upper body',['pup','pike','dip','bpr','sup','mc'],'Needs a sturdy chair and a backpack with books.'],['Lower body',['bws','lun','slr','gb','ws','ca'],'No equipment. Do calf raises on a stair.'],['Dumbbell full body',['gs','fpr','dbr','dbrdl','sdp','cu'],'Needs a pair of dumbbells. Adjustable ones are best.'],['15-minute circuit',['bws','pup','mc','lun','pl'],'Do one set of each back to back, rest 1 minute, repeat 3 times.']];
 const PL=[
- ['Beast Mode','rap','Hard-hitting rap and hip-hop. The classic heavy-lifting playlist.'],
- ['Workout Clean Rap Mix','rap','Energetic rap with no explicit lyrics.'],
- ['UK Drill Workout','rap','Dark, heavy UK drill for big compound lifts.'],
- ['Grime Workout','rap','Fast UK grime energy.'],
- ['Iron Paradise Tour Playlist','rap','The Rock\'s own training playlist.'],
- ['2000s Rap Workout','throwback','Nostalgic 2000s rap bangers.'],
- ['I Love My 90s Hip-Hop','throwback','Boom-bap classics for steady sets.'],
- ['Motivation Mix','pop','Uplifting tracks for the last hard sets.'],
- ['Cardio','pop','Upbeat dance and pop for conditioning days.'],
- ['HIIT Workout','pop','High tempo for circuits and intervals.'],
- ['Afrobeats Workout','pop','Afrobeats grooves for lighter days.'],
- ['Rock Workout','rock','Hard rock riffs.'],
- ['Pop Punk Emo Workout','rock','Pop-punk energy to sing along between sets.'],
- ['Heavy Metal Gym','rock','Aggressive metal for max-effort sets.'],
- ['Phonk Gym','electronic','Dark, distorted phonk, a gym favourite.'],
- ['EDM Workout','electronic','Big drops and steady energy.'],
- ['Hype','electronic','Trap and bass bangers.'],
- ['Country Workout','country','Anthemic pop country.']
+ ['Beast Mode','rap','Spotify\'s classic heavy-lifting playlist.','37i9dQZF1DX76Wlfdnj7AP'],
+ ['Get Turnt','rap','High-energy trap.','37i9dQZF1DWY4xHQp97fN6'],
+ ['Rap UK','rap','UK hip-hop, grime and drill.','37i9dQZF1DX6PKX5dyBKeq'],
+ ['RapCaviar','rap','The newest big rap tracks.','37i9dQZF1DX0XUsuxWHRQd'],
+ ['I Love My \'90s Hip-Hop','rap','Golden-era rap for steady sets.','37i9dQZF1DX186v583rmzp'],
+ ['Gym Hits','pop','Pumping tracks for pumping iron.','37i9dQZF1DXdxcBWuJkbcy'],
+ ['Workout','pop','Pop hits to keep your workout fresh.','37i9dQZF1DX70RN3TfWWJh'],
+ ['Power Workout','pop','Intense, punchy mix for hard sessions.','37i9dQZF1DWUVpAXiEPK8P'],
+ ['Cardio','pop','Upbeat dance pop for conditioning days.','37i9dQZF1DWSJHnPb1f0X3'],
+ ['VOLUME','rock','Loud new rock.','37i9dQZF1DWWJOmJ7nRx0C'],
+ ['Kickass Metal','rock','Today\'s heaviest metal for max-effort sets.','37i9dQZF1DWTcqUzwhNmKv'],
+ ['Hype','electronic','Aggressive trap and bass for the gym.','37i9dQZF1DX4eRPd9frC1m'],
+ ['phonk','electronic','Dark, distorted phonk, a gym favourite.','37i9dQZF1DWWY64wDtewQt'],
+ ['mint','electronic','The biggest dance and electronic hits.','37i9dQZF1DX4dyzvuaRJ0n']
 ];
-const MSTY=[['all','All'],['rap','Rap'],['rock','Rock and metal'],['electronic','Electronic'],['pop','Pop'],['throwback','Throwback'],['country','Country'],['mine','Mine']];
-const mus=()=>{S.music=S.music||{style:'all',last:'',mine:[]};return S.music};
-function pool(){const m=mus(),mine=m.mine.map(x=>[x.n,'mine','One of your playlists.',x.u]);if(m.style==='mine')return mine;const base=m.style==='all'?PL:PL.filter(p=>p[1]===m.style);return m.style==='all'?base.concat(mine):base}
-const plUrl=p=>p[3]||'https://open.spotify.com/search/'+encodeURIComponent(p[0])+'/playlists';
-function showPl(p){$('mName').textContent=p[0];$('mVibe').textContent=p[2];$('mOpen').href=plUrl(p);$('mOpen').textContent=p[3]?'Open in Spotify':'Find it in Spotify'}
+const MSTY=[['all','All'],['rap','Rap'],['pop','Pop'],['rock','Rock and metal'],['electronic','Electronic'],['mine','Mine']];
+const plId=u=>{const m=/playlist[\/:]([A-Za-z0-9]+)/.exec(u||'');return m?m[1]:''};
+const mus=()=>{S.music=S.music||{style:'all',last:'',mine:[]};if(!MSTY.some(x=>x[0]===S.music.style))S.music.style='all';return S.music};
+function pool(){const m=mus(),mine=m.mine.map(x=>[x.n,'mine','One of your playlists.',plId(x.u)||x.u]);if(m.style==='mine')return mine;const base=m.style==='all'?PL:PL.filter(p=>p[1]===m.style);return m.style==='all'?base.concat(mine):base}
+const plWeb=p=>/^https:/.test(p[3])?p[3]:'https://open.spotify.com/playlist/'+p[3];
+const plApp=p=>/^https:/.test(p[3])?p[3]:'spotify:playlist:'+p[3];
+function showPl(p){$('mName').textContent=p[0];$('mVibe').textContent=p[2];$('mOpen').href=plApp(p);$('mWeb').href=plWeb(p);$('mOpen').hidden=false;$('mWeb').hidden=false}
 function drawMusic(){
  const m=mus();
  $('mStyles').innerHTML=MSTY.map(x=>`<button aria-pressed="${m.style===x[0]}" data-s="${x[0]}">${x[1]}</button>`).join('');
