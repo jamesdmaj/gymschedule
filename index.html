@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Strict gym routine</title>
-<meta name="claude:search" content="A strength training and muscle growth app with a weekly workout split, set-by-set logging, progressive overload targets and animated how-to guides for each exercise. It calculates calories and macros for a lean bulk, lays out a seven-day meal plan, builds a budget FreshCo grocery list with editable prices, and creates phone calendar reminders for gym, shopping and meal prep. Bold gym-plate red and blue on a chalk ground, like a workout log, meal planner and grocery list in one.">
+<meta name="claude:search" content="A phone-style app with five pages (Train, Eat, Shop, Progress, Me) and a red dumbbell logo. A strength training and muscle growth app with a weekly workout split, set-by-set logging, progressive overload targets and animated how-to guides for each exercise. It calculates calories and macros for a lean bulk, lays out a seven-day meal plan, builds a budget FreshCo grocery list with editable prices, and creates phone calendar reminders for gym, shopping and meal prep. Bold gym-plate red and blue on a chalk ground, like a workout log, meal planner and grocery list in one.">
 <meta name="theme-color" content="#d7261e">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,26 +37,43 @@ button.sec,.btn.sec{background:transparent;color:var(--ink);border:1px solid var
 <body>
 
 <style>
-header{background:var(--red);color:#fff;padding:24px 0 20px}
-header h1{font-size:clamp(34px,8vw,52px)}
-header p{margin:6px 0 0;max-width:60ch;opacity:.92}
-nav.jump{display:flex;gap:16px;overflow-x:auto;padding-top:12px;font-weight:700}
-nav.jump a{color:#fff;flex:none;padding:8px 0}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
-.tabs button{flex:none;background:rgba(255,255,255,.16);color:#fff}
-.tabs button[aria-pressed=true]{background:#fff;color:var(--red)}
+header{background:var(--red);color:#fff;padding:14px 0;padding-top:max(14px,env(safe-area-inset-top))}
+header .w{display:flex;gap:12px;align-items:center}
+header .logo{width:48px;height:48px;flex:none;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+header h1{font-size:clamp(26px,6vw,34px)}
+header p{margin:2px 0 0;font-size:15px;opacity:.95}
+.page{display:none}.page.on{display:block}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700;min-height:60px}
+nav.tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabbar a[aria-current=page]{color:var(--red)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px}
+.tabs button{flex:none;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+@media(min-width:900px){nav.tabbar{max-width:640px;margin:0 auto;left:0;right:0;bottom:12px;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.15)}}
 </style>
 <header>
   <div class="w">
-    <h1>Train. Eat. Grow.</h1>
-    <p id="todayLine">Your split, your numbers and your food in one place.</p>
-    <nav class="jump"><a href="#today">Workout</a><a href="#fuel">Today's food</a><a href="#week">Week plan</a><a href="#shop">FreshCo list</a><a href="#remind">Reminders</a></nav>
-    <div class="tabs" id="tabs" role="toolbar" aria-label="Workout day"></div>
+    <svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#d7261e"/>
+  <g transform="translate(236 300) rotate(-35) scale(.78) translate(-256 -276)" fill="#fff">
+    <rect x="138" y="258" width="236" height="36" rx="18"/>
+    <rect x="112" y="190" width="44" height="172" rx="16"/>
+    <rect x="70" y="214" width="36" height="124" rx="14"/>
+    <rect x="356" y="190" width="44" height="172" rx="16"/>
+    <rect x="406" y="214" width="36" height="124" rx="14"/>
+  </g>
+  <path d="M330 84 L428 84 L428 182" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
+    <div><h1>Gym Schedule</h1><p id="todayLine">Train. Eat. Grow.</p></div>
   </div>
 </header>
-
+<main>
+<div class="page" id="pg-train">
 <style>
-#today{padding-top:20px}
+#s-today{padding-top:20px}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .ex h3{font-size:22px}
 .ex .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
@@ -66,8 +86,9 @@ nav.jump a{color:#fff;flex:none;padding:8px 0}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
 #saved{color:var(--ok);font-weight:700}
 </style>
-<section id="today">
+<section id="s-today">
   <div class="w">
+    <div class="tabs" id="tabs" role="toolbar" aria-label="Workout day"></div>
     <h2 id="dayTitle"></h2>
     <p class="mut" id="dayNote"></p>
     <div id="exList"></div>
@@ -78,6 +99,8 @@ nav.jump a{color:#fff;flex:none;padding:8px 0}
   </div>
 </section>
 
+</div>
+<div class="page" id="pg-eat">
 <style>
 #fuel{background:var(--blue);color:#fff}
 #fuel .mut{color:rgba(255,255,255,.85)}
@@ -121,8 +144,10 @@ nav.jump a{color:#fff;flex:none;padding:8px 0}
   </div>
 </section>
 
+</div>
+<div class="page" id="pg-shop">
 <style>
-#shop{background:var(--card);border-block:1px solid var(--line)}
+#s-shop{background:var(--card);border-block:1px solid var(--line)}
 .shopTop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end;margin-bottom:16px}
 .tot{font:600 clamp(36px,8vw,52px)/1 Oswald,Impact,sans-serif;color:var(--red)}
 .aisle{margin:18px 0 6px;font-size:20px}
@@ -133,7 +158,7 @@ nav.jump a{color:#fff;flex:none;padding:8px 0}
 .it small{display:block;color:var(--mut);font-size:13px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 24px;padding-left:20px;margin:12px 0 0}
 </style>
-<section id="shop">
+<section id="s-shop">
   <div class="w">
     <h2>FreshCo shopping list</h2>
     <div class="shopTop">
@@ -159,6 +184,62 @@ nav.jump a{color:#fff;flex:none;padding:8px 0}
   </div>
 </section>
 
+</div>
+<div class="page" id="pg-progress">
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 120px}
+#wlog div,#hist div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+#advice{font-weight:700;margin:12px 0 4px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.stat div{background:var(--red);color:#fff;border-radius:12px;padding:12px}
+.stat b{display:block;font:600 clamp(28px,7vw,40px)/1 Oswald,Impact,sans-serif}
+ul.sup{padding-left:20px;margin:8px 0 0}ul.sup li{margin-bottom:8px}
+</style>
+<section>
+  <div class="w">
+    <h2>Progress</h2>
+    <div class="stat" id="stats"></div>
+    <div class="two">
+      <div class="card">
+        <h3 style="font-size:24px;margin-bottom:6px">Weekly weigh-in</h3>
+        <p class="mut">Weigh once a week, same day, morning, after the toilet. Aim to gain 0.25–0.5% of bodyweight per week.</p>
+        <div class="row"><input id="wIn" type="number" step="0.1" inputmode="decimal" placeholder="Bodyweight" aria-label="Bodyweight"><button id="wAdd">Log weight</button></div>
+        <p id="advice"></p>
+        <div id="wlog"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:24px;margin-bottom:6px">Recent sessions</h3>
+        <div id="hist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="page" id="pg-more">
+<style>
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+label{font-size:14px;color:var(--mut);display:block}
+</style>
+<section>
+  <div class="w">
+    <div class="card">
+      <h2>Your details</h2>
+      <p class="mut">Everything recalculates as you change it. Saved on this phone only.</p>
+      <div class="sgrid">
+        <label>Units<select id="unit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
+        <label>Bodyweight<input id="bw" type="number" step="0.1" inputmode="decimal"></label>
+        <label>Height (cm)<input id="ht" type="number" inputmode="numeric"></label>
+        <label>Age<input id="age" type="number" inputmode="numeric"></label>
+        <label>Sex<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
+        <label>Training days<select id="days"><option value="3">3 per week (full body)</option><option value="4">4 per week (upper/lower)</option><option value="5">5 per week (push/pull/legs + upper/lower)</option></select></label>
+        <label>Daily activity outside gym<select id="act"><option value="0">Mostly sitting</option><option value="0.1">On my feet a lot</option><option value="0.2">Physical job</option></select></label>
+      </div>
+    </div>
+  </div>
+</section>
 <style>
 #remind .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
 .rem{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -167,7 +248,7 @@ nav.jump a{color:#fff;flex:none;padding:8px 0}
 .glinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .glinks a{font-size:15px}
 </style>
-<section id="remind">
+<section id="remind" style="padding-top:0">
   <div class="w">
     <h2>Phone reminders</h2>
     <p class="mut">Pick what you want reminding about. These go into your phone's calendar as repeating events with an alert, so they work even when the app is closed.</p>
@@ -180,24 +261,8 @@ nav.jump a{color:#fff;flex:none;padding:8px 0}
   </div>
 </section>
 
-<style>
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1 1 120px}
-#wlog div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
-#advice{font-weight:700;margin:12px 0 4px}
-ul.sup{padding-left:20px;margin:8px 0 0}ul.sup li{margin-bottom:8px}
-</style>
-<section>
-  <div class="w two">
-    <div class="card">
-      <h2>Weekly weigh-in</h2>
-      <p class="mut">Weigh once a week, same day, morning, after the toilet. Aim to gain 0.25–0.5% of bodyweight per week.</p>
-      <div class="row"><input id="wIn" type="number" step="0.1" inputmode="decimal" placeholder="Bodyweight" aria-label="Bodyweight"><button id="wAdd">Log weight</button></div>
-      <p id="advice"></p>
-      <div id="wlog"></div>
-    </div>
+<section style="padding-top:0">
+  <div class="w">
     <div class="card">
       <h2>Supplements</h2>
       <ul class="sup">
@@ -210,7 +275,6 @@ ul.sup{padding-left:20px;margin:8px 0 0}ul.sup li{margin-bottom:8px}
     </div>
   </div>
 </section>
-
 <style>
 #rules{background:var(--ink);color:var(--bg)}
 #rules ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 28px;padding-left:22px;margin:0}
@@ -234,29 +298,16 @@ ul.sup{padding-left:20px;margin:8px 0 0}ul.sup li{margin-bottom:8px}
   </div>
 </section>
 
-<style>
-details.setup{margin:24px 0 40px}
-details.setup summary{font:600 26px Oswald,Impact,sans-serif;cursor:pointer;min-height:44px;padding:8px 0}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
-label{font-size:14px;color:var(--mut);display:block}
-</style>
-<div class="w">
-  <details class="setup card" id="setupBox">
-    <summary>Your details and plan</summary>
-    <p class="mut">Everything recalculates as you change it. Saved on this phone only.</p>
-    <div class="sgrid">
-      <label>Units<select id="unit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
-      <label>Bodyweight<input id="bw" type="number" step="0.1" inputmode="decimal"></label>
-      <label>Height (cm)<input id="ht" type="number" inputmode="numeric"></label>
-      <label>Age<input id="age" type="number" inputmode="numeric"></label>
-      <label>Sex<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
-      <label>Training days<select id="days"><option value="3">3 per week (full body)</option><option value="4">4 per week (upper/lower)</option><option value="5">5 per week (push/pull/legs + upper/lower)</option></select></label>
-      <label>Daily activity outside gym<select id="act"><option value="0">Mostly sitting</option><option value="0.1">On my feet a lot</option><option value="0.2">Physical job</option></select></label>
-    </div>
-    <div class="bar"><button class="sec" id="reset">Clear all logs</button><span class="mut" id="resetMsg" role="status"></span></div>
-  </details>
+<section style="padding-top:0"><div class="w"><div class="bar"><button class="sec" id="reset">Clear all logs</button><span class="mut" id="resetMsg" role="status"></span></div></div></section>
 </div>
-
+</main>
+<nav class="tabbar" aria-label="Pages">
+  <a href="#train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>Train</a>
+  <a href="#eat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Eat</a>
+  <a href="#shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Shop</a>
+  <a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16l4-5 4 3 6-8M15 6h4v4"/></svg>Progress</a>
+  <a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Me</a>
+</nav>
 <style>
 #guide{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
 #guide.open{display:flex}
@@ -401,7 +452,7 @@ function finish(){
  if(!any){$('saved').textContent='Enter reps for at least one set first.';return}
  S.log.push({date:today(),day:P[S.days][S.day][0],ex});
  S.day=(S.day+1)%P[S.days].length;save();
- drawTabs();drawDay();
+ drawTabs();drawDay();drawHist();
  $('saved').textContent='Session saved. Next up: '+P[S.days][S.day][0]+'. Targets updated.';
 }
 
@@ -599,19 +650,35 @@ function addWeight(){
 }
 
 function headline(){
- const d=di(),gymDay=TD[S.days].includes(d),bits=[DAYN[d]+':',gymDay?'training day, '+P[S.days][S.day][0]:'rest day, eat your protein anyway'];
+ const d=di(),gymDay=TD[S.days].includes(d),bits=[DAYN[d]+':',gymDay?'training day, '+P[S.days][S.day][0]:'rest day'];
  if(S.rem.shopDay===DAYC[d])bits.push('· FreshCo shop');
  if(S.rem.prepDay===DAYC[d])bits.push('· meal prep');
  $('todayLine').textContent=bits.join(' ');
 }
-function all(){drawTabs();drawDay();drawFuel();drawWeek();drawShop();drawWeights();headline();updLinks()}
+function drawHist(){
+ const L=S.log.slice(-10).reverse();
+ $('hist').innerHTML=L.map(x=>{const n=Object.keys(x.ex).length,sets=Object.values(x.ex).reduce((a,v)=>a+v.length,0);return `<div><span>${esc(x.date)}</span><b>${esc(x.day)}</b><span class="mut">${n} exercises, ${sets} sets</span></div>`}).join('')||'<p class="mut">Finish your first session on the Train page and it shows here.</p>';
+ const wk=S.log.filter(x=>(Date.now()-new Date(x.date+'T12:00'))/864e5<7).length,W=S.weights,ch=W.length>1?(W[W.length-1].v-W[0].v):0;
+ $('stats').innerHTML=[['Sessions',S.log.length,'total'],['This week',wk+' / '+TD[S.days].length,'sessions'],['Weight',(ch>0?'+':'')+ch.toFixed(1),S.unit+' since start']].map(m=>`<div><span>${m[0]}</span><b>${m[1]}</b><span>${m[2]}</span></div>`).join('');
+}
+const PAGES=['train','eat','shop','progress','more'];
+function route(){
+ let h=location.hash.slice(1);
+ if(!PAGES.includes(h))h=S.fresh?'more':TD[S.days].includes(di())?'train':'eat';
+ PAGES.forEach(p=>$('pg-'+p).classList.toggle('on',p===h));
+ document.querySelectorAll('nav.tabbar a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(S.fresh){S.fresh=false;save()}
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+function all(){drawTabs();drawDay();drawFuel();drawWeek();drawShop();drawWeights();drawHist();headline();updLinks()}
 
 // ---------- Events
 ['unit','bw','ht','age','sex','days','act'].forEach(f=>{$(f).value=S[f];$(f).addEventListener('change',()=>{
  if(f==='unit'&&$(f).value!==S.unit){S.bw=+(S.unit==='kg'?S.bw/0.4536:S.bw*0.4536).toFixed(1);$('bw').value=S.bw}
- S[f]=$(f).value;if(f==='days')S.day=0;save();all();drawRem();
+ S[f]=$(f).value;if(f==='days')S.day=0;save();all();drawRem();route();
 })});
-if(S.fresh){$('setupBox').open=true;S.fresh=false;save()}
+
 $('budget').value=S.budget;$('cap').value=S.cap;
 $('budget').addEventListener('change',e=>{S.budget=e.target.value;save();drawFuel();drawWeek();drawShop()});
 $('cap').addEventListener('input',e=>{S.cap=e.target.value;save();drawShop()});
@@ -632,7 +699,7 @@ $('wAdd').addEventListener('click',addWeight);
 let armed=false;
 $('reset').addEventListener('click',()=>{if(!armed){armed=true;$('resetMsg').textContent='Tap again to delete all workout, food and weight logs.';return}S.log=[];S.weights=[];S.adj=0;S.eaten={};S.ticks={};armed=false;save();$('resetMsg').textContent='Logs cleared.';all()});
 
-all();drawRem();
+all();drawRem();route();
 }
 </script>
 </body>
