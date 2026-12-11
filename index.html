@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Strict gym routine</title>
 <meta name="claude:search" content="A phone-style app with five pages, a random Spotify gym playlist picker, workouts by plan, by muscle group or at home, (Train, Eat, Shop, Progress, Me) and a red dumbbell logo. A strength training and muscle growth app with a weekly workout split, set-by-set logging, progressive overload targets and animated how-to guides for each exercise. It calculates calories and macros for a lean bulk, lays out a seven-day meal plan, builds a budget FreshCo grocery list with editable prices, and creates phone calendar reminders for gym, shopping and meal prep. Bold gym-plate red and blue on a chalk ground, like a workout log, meal planner and grocery list in one.">
 <meta name="theme-color" content="#d7261e">
@@ -10,17 +10,21 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gym">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#f1f1f1);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdad5,#333);--red:#d7261e;--blue:light-dark(#1f5fbf,#5b93ea);--ok:light-dark(#1d7a3a,#4cc072)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:linear-gradient(var(--red) 50%,var(--bg) 50%);-webkit-text-size-adjust:100%}
+button,a,input,select,label{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.05;margin:0}
 h2{font-size:clamp(28px,6vw,40px);margin-bottom:12px}
-.w{max-width:1240px;margin:0 auto;padding:0 16px}
+.w{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 section{padding:32px 0}
 input,select,button{font:inherit;font-size:16px;color:inherit}
 input,select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
@@ -37,10 +41,10 @@ button.sec,.btn.sec{background:transparent;color:var(--ink);border:1px solid var
 <body>
 
 <style>
-header{background:var(--red);color:#fff;padding:14px 0;padding-top:max(14px,env(safe-area-inset-top))}
+header{position:sticky;top:0;z-index:6;background:var(--red);color:#fff;padding:10px env(safe-area-inset-right) 10px env(safe-area-inset-left);padding-top:calc(10px + env(safe-area-inset-top))}
 header .w{display:flex;gap:12px;align-items:center}
-header .logo{width:48px;height:48px;flex:none;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
-header h1{font-size:clamp(26px,6vw,34px)}
+header .logo{width:42px;height:42px;flex:none;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+header h1{font-size:clamp(24px,5.5vw,30px)}
 header p{margin:2px 0 0;font-size:15px;opacity:.95}
 .page{display:none}.page.on{display:block}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -339,7 +343,7 @@ label{font-size:14px;color:var(--mut);display:block}
   <a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>Me</a>
 </nav>
 <style>
-#guide{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
+#guide{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #guide.open{display:flex}
 #guide .box{background:var(--card);color:var(--ink);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:16px}
 #guide .gh{display:flex;justify-content:space-between;align-items:center;gap:8px}
