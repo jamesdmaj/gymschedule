@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Strict gym routine</title>
-<meta name="claude:search" content="A phone-style app with five pages, workouts by plan, by muscle group or at home, (Train, Eat, Shop, Progress, Me) and a red dumbbell logo. A strength training and muscle growth app with a weekly workout split, set-by-set logging, progressive overload targets and animated how-to guides for each exercise. It calculates calories and macros for a lean bulk, lays out a seven-day meal plan, builds a budget FreshCo grocery list with editable prices, and creates phone calendar reminders for gym, shopping and meal prep. Bold gym-plate red and blue on a chalk ground, like a workout log, meal planner and grocery list in one.">
+<meta name="claude:search" content="A phone-style app with five pages, a random Spotify gym playlist picker, workouts by plan, by muscle group or at home, (Train, Eat, Shop, Progress, Me) and a red dumbbell logo. A strength training and muscle growth app with a weekly workout split, set-by-set logging, progressive overload targets and animated how-to guides for each exercise. It calculates calories and macros for a lean bulk, lays out a seven-day meal plan, builds a budget FreshCo grocery list with editable prices, and creates phone calendar reminders for gym, shopping and meal prep. Bold gym-plate red and blue on a chalk ground, like a workout log, meal planner and grocery list in one.">
 <meta name="theme-color" content="#d7261e">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -48,6 +48,23 @@ nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-te
 nav.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mut);text-decoration:none;font-size:13px;font-weight:700;min-height:60px}
 nav.tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabbar a[aria-current=page]{color:var(--red)}
+.music{background:#1d1d1d;color:#fff;border-radius:14px;padding:14px;margin-bottom:14px}
+.music .mut{color:#b3b3b3}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mtop b{display:block;font:600 24px/1.1 Oswald,Impact,sans-serif}
+.mtop small{display:block;color:#ccc;font-size:14px;margin-top:2px}
+#mSpin{background:#1ed760;color:#000;flex:none;min-width:84px}
+.mbar{margin-top:10px}
+.mbar .btn{background:#fff;color:#000;width:100%}
+.music details{margin-top:8px}.music summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#ccc}
+.music .chips button{color:#fff}
+.music .chips button[aria-pressed=true]{background:#1ed760;color:#000;border-color:#1ed760}
+.music input{background:#2a2a2a;color:#fff;border-color:#444}
+.music .row{display:flex;gap:8px;flex-wrap:wrap}.music .row>*{flex:1 1 140px}
+#mMine div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #333;padding:6px 0}
+.music button.sec{color:#fff;border-color:#555}
+#mMine button{min-height:36px;background:transparent;color:#ccc;border:1px solid #444;padding:4px 10px}
+#mName.spin{opacity:.6}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
 .seg button{background:transparent;color:var(--ink);padding:8px 4px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -91,6 +108,14 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
 </style>
 <section id="s-today">
   <div class="w">
+    <div class="music">
+      <div class="mtop"><div><span class="mut">Gym music</span><b id="mName">Tap spin for a playlist</b><small id="mVibe"></small></div><button id="mSpin">Spin</button></div>
+      <div class="mbar"><a class="btn" id="mOpen" href="https://open.spotify.com/search/workout/playlists" target="_blank" rel="noopener">Open in Spotify</a><details><summary>Style and my playlists</summary>
+        <div class="chips" id="mStyles" role="toolbar" aria-label="Music style"></div>
+        <div class="row"><input id="mAddName" placeholder="Playlist name" aria-label="Your playlist name"><input id="mAddUrl" placeholder="Spotify playlist link" aria-label="Spotify playlist link" inputmode="url"><button id="mAdd" class="sec">Add</button></div>
+        <p class="mut" id="mMsg">In Spotify, tap ⋯ on a playlist, then Share, then Copy link, and paste it here.</p>
+        <div id="mMine"></div></details></div>
+    </div>
     <div class="seg" id="seg" role="toolbar" aria-label="Workout type"></div>
     <div class="tabs" id="tabs" role="toolbar" aria-label="Workout"></div>
     <h2 id="dayTitle"></h2>
@@ -473,6 +498,47 @@ const P={
 };
 const MG=[['Chest',['bp','idb','fly','pup']],['Back',['pu','row','lat','cr','fp']],['Shoulders',['ohp','sdp','lr','rdf','fp']],['Arms',['cu','hc','pd','ot','dip']],['Legs',['sq','rdl','lp','bss','lc','ca']],['Glutes',['ht','rdl','bss','gb']],['Core',['pl','hlr','crn','mc','sup']]];
 const HW=[['Full body',['bws','pup','lun','sup','gb','pl'],'No equipment. 30–40 minutes.'],['Upper body',['pup','pike','dip','bpr','sup','mc'],'Needs a sturdy chair and a backpack with books.'],['Lower body',['bws','lun','slr','gb','ws','ca'],'No equipment. Do calf raises on a stair.'],['Dumbbell full body',['gs','fpr','dbr','dbrdl','sdp','cu'],'Needs a pair of dumbbells. Adjustable ones are best.'],['15-minute circuit',['bws','pup','mc','lun','pl'],'Do one set of each back to back, rest 1 minute, repeat 3 times.']];
+const PL=[
+ ['Beast Mode','rap','Hard-hitting rap and hip-hop. The classic heavy-lifting playlist.'],
+ ['Workout Clean Rap Mix','rap','Energetic rap with no explicit lyrics.'],
+ ['UK Drill Workout','rap','Dark, heavy UK drill for big compound lifts.'],
+ ['Grime Workout','rap','Fast UK grime energy.'],
+ ['Iron Paradise Tour Playlist','rap','The Rock\'s own training playlist.'],
+ ['2000s Rap Workout','throwback','Nostalgic 2000s rap bangers.'],
+ ['I Love My 90s Hip-Hop','throwback','Boom-bap classics for steady sets.'],
+ ['Motivation Mix','pop','Uplifting tracks for the last hard sets.'],
+ ['Cardio','pop','Upbeat dance and pop for conditioning days.'],
+ ['HIIT Workout','pop','High tempo for circuits and intervals.'],
+ ['Afrobeats Workout','pop','Afrobeats grooves for lighter days.'],
+ ['Rock Workout','rock','Hard rock riffs.'],
+ ['Pop Punk Emo Workout','rock','Pop-punk energy to sing along between sets.'],
+ ['Heavy Metal Gym','rock','Aggressive metal for max-effort sets.'],
+ ['Phonk Gym','electronic','Dark, distorted phonk, a gym favourite.'],
+ ['EDM Workout','electronic','Big drops and steady energy.'],
+ ['Hype','electronic','Trap and bass bangers.'],
+ ['Country Workout','country','Anthemic pop country.']
+];
+const MSTY=[['all','All'],['rap','Rap'],['rock','Rock and metal'],['electronic','Electronic'],['pop','Pop'],['throwback','Throwback'],['country','Country'],['mine','Mine']];
+const mus=()=>{S.music=S.music||{style:'all',last:'',mine:[]};return S.music};
+function pool(){const m=mus(),mine=m.mine.map(x=>[x.n,'mine','One of your playlists.',x.u]);if(m.style==='mine')return mine;const base=m.style==='all'?PL:PL.filter(p=>p[1]===m.style);return m.style==='all'?base.concat(mine):base}
+const plUrl=p=>p[3]||'https://open.spotify.com/search/'+encodeURIComponent(p[0])+'/playlists';
+function showPl(p){$('mName').textContent=p[0];$('mVibe').textContent=p[2];$('mOpen').href=plUrl(p);$('mOpen').textContent=p[3]?'Open in Spotify':'Find it in Spotify'}
+function drawMusic(){
+ const m=mus();
+ $('mStyles').innerHTML=MSTY.map(x=>`<button aria-pressed="${m.style===x[0]}" data-s="${x[0]}">${x[1]}</button>`).join('');
+ $('mMine').innerHTML=m.mine.map((x,i)=>`<div><span>${esc(x.n)}</span><button data-del="${i}">Remove</button></div>`).join('');
+ const p=pool().find(x=>x[0]===m.last);if(p)showPl(p);
+}
+let spinT=0;
+function spin(){
+ const L=pool(),m=mus();
+ if(!L.length){$('mName').textContent='No playlists in this style yet';$('mVibe').textContent='Add one below, or pick another style.';return}
+ const opts=L.length>1?L.filter(x=>x[0]!==m.last):L,pick=opts[Math.floor(Math.random()*opts.length)];
+ clearInterval(spinT);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){m.last=pick[0];save();showPl(pick);return}
+ let n=0;$('mName').classList.add('spin');
+ spinT=setInterval(()=>{$('mName').textContent=L[Math.floor(Math.random()*L.length)][0];if(++n>9){clearInterval(spinT);$('mName').classList.remove('spin');m.last=pick[0];save();showPl(pick)}},70);
+}
 const MODES=[['plan','My plan'],['muscle','By muscle'],['home','At home']];
 function cur(){
  if(S.mode==='muscle'){const g=MG[S.mg||0];return[g[0]+' focus',g[1],'Train one muscle group. Good for an extra session or bringing up a weak area. Give each group 48 hours before training it hard again.']}
@@ -781,7 +847,13 @@ function all(){drawTabs();drawDay();drawFuel();drawWeek();drawShop();drawWeights
 // ---------- Events
 ['unit','bw','ht','age','sex','days','act'].forEach(f=>{$(f).value=S[f];$(f).addEventListener('change',()=>{
  if(f==='unit'&&$(f).value!==S.unit){S.bw=+(S.unit==='kg'?S.bw/0.4536:S.bw*0.4536).toFixed(1);$('bw').value=S.bw}
- S[f]=$(f).value;if(f==='days')S.day=0;save();all();drawRem();route();
+ S[f]=$(f).value;if(f==='days')S.day=0;save();$('mSpin').addEventListener('click',spin);
+$('mStyles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mus().style=b.dataset.s;save();drawMusic();spin()});
+$('mAdd').addEventListener('click',()=>{const n=$('mAddName').value.trim(),u=$('mAddUrl').value.trim();
+ if(!/^https:\/\/open\.spotify\.com\//.test(u)){$('mMsg').textContent='That doesn\'t look like a Spotify link. It should start with https://open.spotify.com/';return}
+ mus().mine.push({n:n||'My playlist',u});save();$('mAddName').value='';$('mAddUrl').value='';$('mMsg').textContent='Added. It now comes up in All and Mine.';drawMusic()});
+$('mMine').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;mus().mine.splice(+b.dataset.del,1);save();drawMusic()});
+all();drawRem();drawMusic();route();
 })});
 
 $('budget').value=S.budget;$('cap').value=S.cap;
@@ -806,7 +878,13 @@ $('wAdd').addEventListener('click',addWeight);
 let armed=false;
 $('reset').addEventListener('click',()=>{if(!armed){armed=true;$('resetMsg').textContent='Tap again to delete all workout, food and weight logs.';return}S.log=[];S.weights=[];S.adj=0;S.eaten={};S.ticks={};armed=false;save();$('resetMsg').textContent='Logs cleared.';all()});
 
-all();drawRem();route();
+$('mSpin').addEventListener('click',spin);
+$('mStyles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mus().style=b.dataset.s;save();drawMusic();spin()});
+$('mAdd').addEventListener('click',()=>{const n=$('mAddName').value.trim(),u=$('mAddUrl').value.trim();
+ if(!/^https:\/\/open\.spotify\.com\//.test(u)){$('mMsg').textContent='That doesn\'t look like a Spotify link. It should start with https://open.spotify.com/';return}
+ mus().mine.push({n:n||'My playlist',u});save();$('mAddName').value='';$('mAddUrl').value='';$('mMsg').textContent='Added. It now comes up in All and Mine.';drawMusic()});
+$('mMine').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;mus().mine.splice(+b.dataset.del,1);save();drawMusic()});
+all();drawRem();drawMusic();route();
 }
 </script>
 </body>
