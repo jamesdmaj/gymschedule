@@ -182,10 +182,42 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
     <p class="mut">Each day is scaled to your calorie target. Swap like for like whenever you need to: chicken for tofu, rice for potatoes or noodles.</p>
     <div class="chips" id="wkChips" role="toolbar" aria-label="Day of week"></div>
     <div class="plan" id="wkPlan"></div>
-    <div class="prep"><b>Sunday prep, about 90 minutes:</b> cook all the rice for the week, bake or pan-fry the chicken for 5 lunch bowls with teriyaki (soy, honey, garlic, ginger) and pack them in containers. Freeze the Thursday and Friday boxes and move each to the fridge the night before. Make tomorrow's overnight oats each night in 2 minutes. Tap Recipe on any meal for the method.</div>
+    <div class="prep"><b>Sunday is prep day.</b> The full plan with exact portions is <a href="#eat" id="toPrep">at the bottom of this page</a>.</div>
   </div>
 </section>
 
+<style>
+#prep{background:var(--card);border-top:1px solid var(--line);scroll-margin-top:calc(70px + env(safe-area-inset-top))}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 18px}
+.pgrid div{background:var(--bg);border-radius:12px;padding:12px}
+.pgrid b{display:block;font:600 26px/1.1 Oswald,Impact,sans-serif;color:var(--red)}
+.pgrid small{display:block;color:var(--mut);font-size:13px}
+.box5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:8px 0 18px}
+.box5 div{border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+.box5 b{font-size:15px}
+.box5 ul{margin:4px 0 0;padding-left:18px;font-size:15px}
+ol.steps{padding-left:0;list-style:none;counter-reset:st;margin:8px 0}
+ol.steps li{counter-increment:st;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+ol.steps li::before{content:counter(st);width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.steps i{font-style:normal;color:var(--blue);font-weight:700;display:block;font-size:14px}
+.store{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.store div{border-left:6px solid var(--blue);background:var(--bg);padding:10px 12px;border-radius:0}
+</style>
+<section id="prep">
+  <div class="w">
+    <h2>Sunday meal prep</h2>
+    <p class="mut" id="prepIntro"></p>
+    <h3 style="font-size:22px">Cook these totals</h3>
+    <div class="pgrid" id="prepTot"></div>
+    <h3 style="font-size:22px">Each lunch box gets</h3>
+    <div class="box5" id="prepBox"></div>
+    <h3 style="font-size:22px">Step by step</h3>
+    <ol class="steps" id="prepSteps"></ol>
+    <h3 style="font-size:22px;margin-top:18px">Storing it safely</h3>
+    <div class="store" id="prepStore"></div>
+    <p class="mut">You need: a kitchen scale, a large pot or rice cooker, a large frying pan or 2 baking trays, 5 lunch containers, 2 jars and 2–3 extra containers for rice. Cooked weights are close estimates. Weighing the cooked total and dividing it is the most accurate way to portion.</p>
+  </div>
+</section>
 </div>
 <div class="page" id="pg-shop">
 <style>
@@ -835,6 +867,50 @@ function drawDiet(){
  $('dietNote').textContent=l?`Meal plan, recipes and shopping list are ${l}.${S.df||S.mf?' Plant protein is lower per meal, so check the protein total and use the shake to fill any gap.':''}`:'Turn on a filter to swap in dairy-free or meat-free meals.';
  $('shopDiet').textContent=l?`List built for your ${l} meal plan.`:'';
 }
+function drawPrep(){
+ const R5=v=>Math.round(v/5)*5,days=[0,1,2,3,4],lunchKey=dayMeals(0)[1],tofuL=lunchKey==='tbowl';
+ const lunch={};days.forEach(d=>{const sc=scale(d),ing=M[dayMeals(d)[1]][3];for(const id in ing)lunch[id]=(lunch[id]||0)+ing[id]*sc});
+ const dinRice=[0,1,2].reduce((a,d)=>{const m=dayMeals(d)[4];return a+(M[m][3].rice||0)*scale(d)},0);
+ const lateRice=[3,4,5,6].reduce((a,d)=>a+dayMeals(d).reduce((b,m)=>b+(M[m][3].rice||0)*scale(d),0),0);
+ const bf=dayMeals(0)[0],bfi=M[bf][3],sc0=scale(0),df=bf==='oatsDF';
+ const rice=lunch.rice||0,riceAll=rice+dinRice,prot=tofuL?lunch.tofu:lunch.chk,veg=(lunch.veg||0),eda=lunch.eda||0;
+ const soy=lunch.soy||0,hon=lunch.hon||0,box=k=>R5((lunch[k]||0)/5);
+ const T0=targets(),bk=M[lunchKey],avgSc=days.reduce((a,d)=>a+scale(d),0)/5;
+ $('prepIntro').textContent=`About 90 minutes. Makes 5 ${tofuL?'teriyaki tofu':'chicken teriyaki'} lunch boxes for Monday to Friday, rice for Monday to Wednesday dinners, and overnight oats for Monday and Tuesday. Portions are set for your ${T0.cal} kcal target${dietLabel()?' and '+dietLabel()+' plan':''}.`;
+ const tiles=[
+  [R5(riceAll)+' g','Dry rice','makes about '+R5(riceAll*3)+' g cooked'],
+  tofuL?[R5(prot*350)+' g','Firm tofu','buy '+Math.ceil(prot-0.05)+' × 350 g blocks']:[R5(prot)+' g','Raw chicken thighs','boneless, skinless'],
+  [R5(veg)+' g','Frozen stir-fry veg','for the boxes'],
+  ...(eda?[[R5(eda)+' g','Frozen edamame','for the boxes']]:[]),
+  [Math.round(soy/15)+' tbsp','Soy sauce','for the teriyaki'],
+  [Math.round(hon/21*2)/2+' tbsp','Honey','for the teriyaki']
+ ];
+ $('prepTot').innerHTML=tiles.map(t=>`<div><small>${t[1]}</small><b>${t[0]}</b><small>${t[2]}</small></div>`).join('');
+ const cookedRiceBox=R5(rice/5*3),protBox=tofuL?`${R5(prot*350/5*0.85)} g cooked tofu (${R5(prot*350/5)} g before cooking)`:`${R5(prot/5*0.75)} g cooked chicken (${box('chk')} g raw)`;
+ $('prepBox').innerHTML=`<div><b>Every box, Mon to Fri</b><ul><li>${cookedRiceBox} g cooked rice</li><li>${protBox}</li><li>${box('veg')} g veg</li>${eda?`<li>${box('eda')} g edamame</li>`:''}<li>Sauce spooned over</li></ul></div><div><b>Per box</b><ul><li>About ${Math.round(bk[1]*avgSc)} kcal</li><li>About ${Math.round(bk[2]*avgSc)} g protein</li></ul></div><div><b>Extra rice</b><ul><li>${R5(dinRice*3)} g cooked for Mon to Wed dinners</li><li>Split into ${[0,1,2].filter(d=>M[dayMeals(d)[4]][3].rice).length} containers of about ${R5(dinRice*3/Math.max(1,[0,1,2].filter(d=>M[dayMeals(d)[4]][3].rice).length))} g</li></ul></div>`;
+ const P2=tofuL?[
+  ['0:10','Press the tofu',`Wrap ${R5(prot*350)} g of tofu (${Math.ceil(prot-0.05)} blocks, any extra goes in tomorrow's dinner) in paper towels or a clean tea towel and press under a heavy pan for 10 minutes. Then cut into 2 cm cubes.`],
+  ['0:20','Cook the tofu',`Fry in batches in a little oil on medium-high, 8–10 minutes per batch, until golden on all sides. Or spread on 2 lined trays and bake at 200°C (400°F) for 25 minutes, turning halfway.`]
+ ]:[
+  ['0:10','Cut the chicken',`Trim any big bits of fat from the ${R5(prot)} g of chicken thighs and cut into bite-size pieces. Wash your hands, board and knife after.`],
+  ['0:15','Cook the chicken',`Spread on 2 lined baking trays and bake at 200°C (400°F) for 20–25 minutes, or pan-fry in 2–3 batches for 6–8 minutes each. Cook until the thickest piece reaches 74°C (165°F) with no pink.`]
+ ];
+ const steps=[
+  ['0:00','Start the rice',`Rinse ${R5(riceAll)} g of dry rice until the water runs clearer. That's about ${Math.round(riceAll/185*2)/2} cups of dry rice, so use about ${Math.round(riceAll/185*1.5*2)/2} cups of water. Bring to a boil, cover, turn to the lowest heat for 15 minutes, then rest with the lid on for 10.`],
+  ['0:05','Mix the teriyaki sauce',`Stir together ${Math.round(soy/15)} tbsp soy sauce, ${Math.round(hon/21*2)/2} tbsp honey, ${tofuL?3:3} grated garlic cloves and a thumb of grated ginger. A splash of water thins it.`],
+  ...P2,
+  ['0:30','Glaze it',`Put the cooked ${tofuL?'tofu':'chicken'} in a large pan, pour over the sauce and toss on medium heat for 1–2 minutes until sticky.`],
+  ['0:35','Cook the veg',`Microwave or stir-fry the ${R5(veg)} g of frozen veg${eda?` and ${R5(eda)} g of edamame`:''} for 4–5 minutes until hot. Don't overcook: it reheats later.`],
+  ['0:40','Weigh and portion',`Set out 5 containers on the scale. Add ${cookedRiceBox} g cooked rice to each, then divide the ${tofuL?'tofu':'chicken'} evenly. The surest way: weigh all the cooked ${tofuL?'tofu':'chicken'}, divide by 5, and add that much to each box. Then ${box('veg')} g veg${eda?` and ${box('eda')} g edamame`:''} each.`],
+  ['0:50','Pack the extra rice',`Put the remaining ${R5(dinRice*3)} g of cooked rice into containers for Monday to Wednesday dinners.`],
+  ['0:55','Make 2 jars of overnight oats',`Each jar: ${R5(bfi.oat*sc0)} g oats, ${Math.round(((df?bfi.vpro:bfi.whey)||30)*sc0/30*2)/2} scoop ${df?'plant protein':'whey'}, ${Math.round(((df?bfi.soym:bfi.milk)||250)*sc0/10)*10} ml ${df?'soy milk':'milk'}, and half a sliced banana. Stir, lid on, into the fridge. Make the rest each night in 2 minutes.`],
+  ['1:00','Cool and store',`Let everything cool for up to 30 minutes, lids off, then into the fridge or freezer within 2 hours of cooking. Label the boxes Mon to Fri.`],
+  ['Wed','Quick mid-week top-up',`Wednesday evening, cook ${R5(lateRice)} g of dry rice for Thursday to Sunday dinners and the weekend fried rice. Chill it overnight: fried rice works best with cold rice.`]
+ ];
+ if(!bf.startsWith('oats'))steps.splice(steps.findIndex(x=>x[1].startsWith('Make 2 jars')),1);
+ $('prepSteps').innerHTML=steps.map(x=>`<li><span><i>${x[0]}</i><b>${esc(x[1])}</b><br>${esc(x[2])}</span></li>`).join('');
+ $('prepStore').innerHTML=[['Fridge','Monday, Tuesday and Wednesday boxes, the extra rice and the oats jars. Eat within 3 days.'],['Freezer','Thursday and Friday boxes. Move each one to the fridge the night before.'],['Reheating','Microwave with a splash of water, covered, until steaming hot all the way through, about 2–3 minutes. Stir halfway.'],['Rice safety','Cool cooked rice quickly and never leave it out more than 2 hours. Reheat rice only once.']].map(x=>`<div><b>${x[0]}</b><br>${x[1]}</div>`).join('');
+}
 function drawWeek(){
  $('wkChips').innerHTML=DAYN.map((n,i)=>`<button aria-pressed="${i===wkSel}" data-d="${i}">${n}${i===di()?' •':''}</button>`).join('');
  const sc=scale(wkSel),ms=dayMeals(wkSel);
@@ -948,7 +1024,7 @@ function route(){
  window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-function all(){drawDiet();drawTabs();drawDay();drawFuel();drawWeek();drawShop();drawWeights();drawHist();headline();updLinks()}
+function all(){drawDiet();drawPrep();drawTabs();drawDay();drawFuel();drawWeek();drawShop();drawWeights();drawHist();headline();updLinks()}
 
 // ---------- Events
 ['unit','bw','ht','age','sex','days','act'].forEach(f=>{$(f).value=S[f];$(f).addEventListener('change',()=>{
@@ -963,8 +1039,8 @@ all();drawRem();drawMusic();route();
 })});
 
 $('budget').value=S.budget;$('cap').value=S.cap;
-['dDF','dMF'].forEach(id=>$(id).addEventListener('click',()=>{const k=id==='dDF'?'df':'mf';S[k]=!S[k];S.eaten={};S.ticks={};save();drawDiet();drawFuel();drawWeek();drawShop()}));
-$('budget').addEventListener('change',e=>{S.budget=e.target.value;save();drawFuel();drawWeek();drawShop()});
+['dDF','dMF'].forEach(id=>$(id).addEventListener('click',()=>{const k=id==='dDF'?'df':'mf';S[k]=!S[k];S.eaten={};S.ticks={};save();drawDiet();drawFuel();drawWeek();drawShop();drawPrep()}));
+$('budget').addEventListener('change',e=>{S.budget=e.target.value;save();drawFuel();drawWeek();drawShop();drawPrep()});
 $('cap').addEventListener('input',e=>{S.cap=e.target.value;save();drawShop()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(S.mode==='muscle')S.mg=i;else if(S.mode==='home')S.hw=i;else S.day=i;save();drawTabs();drawDay();headline()});
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();drawTabs();drawDay()});
@@ -975,6 +1051,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGuide()});
 $('finish').addEventListener('click',finish);
 $('meals').addEventListener('change',e=>{const i=+e.target.dataset.m,d=today();let a=S.eaten[d]||[];a=e.target.checked?[...new Set([...a,i])]:a.filter(x=>x!==i);S.eaten={[d]:a};save();drawFuel()});
 ['meals','wkPlan'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.rcp');if(b)openRecipe(b.dataset.r,scale(+b.dataset.d))}));
+$('toPrep').addEventListener('click',e=>{e.preventDefault();$('prep').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 $('wkChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wkSel=+b.dataset.d;drawWeek()});
 const shopEv=e=>{const t=e.target;if(t.dataset.t){S.ticks[t.dataset.t]=t.checked;save();t.closest('.it').classList.toggle('done',t.checked)}};
 ['shopList','pantryList'].forEach(id=>{$(id).addEventListener('change',e=>{const t=e.target;if(t.dataset.p){S.prices[t.dataset.p]=t.value;save();drawShop()}else shopEv(e)})});
