@@ -361,6 +361,8 @@ label{font-size:14px;color:var(--mut);display:block}
 #guide ol{padding-left:22px;margin:8px 0}
 #guide li{margin-bottom:6px}
 #gAvoid{border-left:5px solid var(--red);padding:6px 10px;margin:8px 0 0}
+.works{display:flex;flex-wrap:wrap;gap:6px}.mk{font-size:14px;padding:4px 10px;border-radius:999px}.mk.main{background:var(--red);color:#fff}.mk.also{background:#f2a093;color:#4a140e}
+#gMap{background:transparent!important}
 @media(min-width:700px){#guide{align-items:center}}
 </style>
 <div id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
@@ -368,8 +370,14 @@ label{font-size:14px;color:var(--mut);display:block}
     <div class="gh"><h3 id="gTitle"></h3><button class="sec" id="gClose" aria-label="Close guide">Close</button></div>
     <svg id="gSvg" viewBox="0 0 200 200" aria-hidden="true"></svg>
     <div id="gIng"></div>
+    <div id="gWorks" class="works" style="margin-bottom:10px"></div>
     <ol id="gSteps"></ol>
     <p id="gAvoid"></p>
+    <div id="gEx">
+      <h4 style="margin:14px 0 4px">Muscles worked</h4>
+      <svg id="gMap" viewBox="0 0 200 202" aria-hidden="true" style="max-width:300px"></svg>
+      <a class="btn" id="gVid" href="https://www.youtube.com" target="_blank" rel="noopener" style="width:100%;margin-top:8px;background:var(--red);color:#fff">Watch a real demo on YouTube</a>
+    </div>
   </div>
 </div>
 
@@ -593,43 +601,94 @@ function finish(){
 }
 
 // ---------- Guide animation
+// Muscles: [main, also]
+const MU={sq:[['quads','glutes'],['hams','lowback','core']],fs:[['quads'],['glutes','core','upback']],dl:[['hams','glutes','lowback'],['quads','traps','forearms','lats']],rdl:[['hams','glutes'],['lowback','forearms']],
+ lp:[['quads','glutes'],['hams']],bss:[['quads','glutes'],['hams','core']],ht:[['glutes'],['hams']],bp:[['chest'],['shoulders','triceps']],idb:[['chest','shoulders'],['triceps']],
+ ohp:[['shoulders'],['triceps','traps','core']],sdp:[['shoulders'],['triceps']],row:[['lats','upback'],['biceps','rdelts','lowback']],pu:[['lats'],['biceps','upback','forearms']],
+ lat:[['lats'],['biceps','upback']],cr:[['upback','lats'],['biceps','rdelts']],lr:[['shoulders'],['traps']],fp:[['rdelts','upback'],['traps']],cu:[['biceps'],['forearms']],
+ hc:[['biceps','forearms'],[]],pd:[['triceps'],[]],ot:[['triceps'],[]],lc:[['hams'],['calves']],ca:[['calves'],[]],hlr:[['core'],['forearms']],pl:[['core'],['shoulders','glutes']],
+ fly:[['chest'],['shoulders']],pup:[['chest'],['triceps','shoulders','core']],dbr:[['lats','upback'],['biceps','rdelts']],rdf:[['rdelts'],['upback','traps']],gs:[['quads','glutes'],['core','upback']],
+ dbrdl:[['hams','glutes'],['lowback','forearms']],fpr:[['chest'],['triceps']],bws:[['quads','glutes'],['hams']],lun:[['quads','glutes'],['hams','core']],gb:[['glutes'],['hams']],
+ slr:[['hams','glutes'],['core']],pike:[['shoulders'],['triceps','upback']],dip:[['triceps'],['chest','shoulders']],bpr:[['upback','lats'],['biceps']],ws:[['quads'],['glutes']],
+ sup:[['lowback','glutes'],['upback','hams']],mc:[['core'],['shoulders','quads']],crn:[['core'],[]]};
+const MN={chest:'Chest',shoulders:'Shoulders',rdelts:'Rear shoulders',biceps:'Biceps',triceps:'Triceps',forearms:'Forearms',core:'Abs and core',lowback:'Lower back',upback:'Upper back',lats:'Lats',traps:'Traps',glutes:'Glutes',quads:'Quads',hams:'Hamstrings',calves:'Calves'};
+// body map regions: [muscle, view(f/b), shape]
+const RG=[
+ ['shoulders','f','e30,44,8,7 e70,44,8,7'],['chest','f','e41,53,10,8 e59,53,10,8'],['biceps','f','e24,65,5,10 e76,65,5,10'],['forearms','f','e20,88,4.5,11 e80,88,4.5,11'],
+ ['core','f','r43,63,14,30 e37,79,4,10 e63,79,4,10'],['quads','f','e42,126,8,20 e58,126,8,20'],['calves','f','e42,166,5,15 e58,166,5,15'],
+ ['traps','b','e150,40,14,7'],['rdelts','b','e130,45,8,7 e170,45,8,7'],['upback','b','e150,55,8,9'],['lats','b','e139,66,8,14 e161,66,8,14'],['triceps','b','e124,65,5,10 e176,65,5,10'],
+ ['forearms','b','e120,88,4.5,11 e180,88,4.5,11'],['lowback','b','r144,78,12,14'],['glutes','b','e142,106,9,9 e158,106,9,9'],['hams','b','e142,130,7,17 e158,130,7,17'],['calves','b','e142,164,6,14 e158,164,6,14']];
+function bodyMap(k){
+ const [m1,m2]=MU[k]||[[],[]];
+ const col=id=>m1.includes(id)?'var(--red)':m2.includes(id)?'#f2a093':'var(--line)';
+ const sh=(str,c)=>str.split(' ').map(t=>{const v=t.slice(1).split(',').map(Number);return t[0]==='e'?`<ellipse cx="${v[0]}" cy="${v[1]}" rx="${v[2]}" ry="${v[3]}" fill="${c}"/>`:`<rect x="${v[0]}" y="${v[1]}" width="${v[2]}" height="${v[3]}" rx="4" fill="${c}"/>`}).join('');
+ const base=cx=>`<g fill="var(--card)" stroke="var(--mut)" stroke-width="1.2"><circle cx="${cx}" cy="17" r="11"/><path d="M${cx-22} 38 Q${cx} 30 ${cx+22} 38 L${cx+28} 52 L${cx+33} 100 L${cx+26} 101 L${cx+20} 64 L${cx+16} 96 L${cx+18} 184 L${cx+3} 184 L${cx} 112 L${cx-3} 184 L${cx-18} 184 L${cx-16} 96 L${cx-20} 64 L${cx-26} 101 L${cx-33} 100 L${cx-28} 52 Z"/></g>`;
+ let o=base(50)+base(150);
+ RG.forEach(r=>o+=sh(r[2],col(r[0])));
+ o+='<text x="50" y="198" text-anchor="middle" font-size="11" fill="var(--mut)">Front</text><text x="150" y="198" text-anchor="middle" font-size="11" fill="var(--mut)">Back</text>';
+ return o;
+}
+const SEG={quads:'thigh',hams:'thigh',glutes:'hip',calves:'shin',chest:'torso',core:'torso',lowback:'torso',upback:'torso',lats:'torso',traps:'torso',shoulders:'delt',rdelts:'delt',biceps:'upper',triceps:'upper',forearms:'fore'};
 let raf=0;
 function openGuide(k){
- const e=E[k],tp=T[e[5]],st=G[k];
+ const e=E[k],tp=T[e[5]],st=G[k],mu=MU[k]||[[],[]];
+ const segs=new Set(mu[0].map(m=>SEG[m]));
+ const rest=e[4]==='L'||e[4]==='U'?'rest 2–3 min':e[4]==='I'?'rest 60–90 s':'rest 45–60 s';
  $('gTitle').textContent=e[0];
+ $('gIng').innerHTML=`<p class="mut" style="margin:0 0 8px">${e[1]} sets × ${e[2]}–${e[3]}${/seconds/i.test(e[0])?' seconds':' reps'} · ${rest}</p>`;
+ $('gMap').innerHTML=bodyMap(k);
+ $('gWorks').innerHTML=`<span class="mk main">Main: ${mu[0].map(m=>MN[m]).join(', ')}</span>${mu[1].length?`<span class="mk also">Also: ${mu[1].map(m=>MN[m]).join(', ')}</span>`:''}`;
  $('gSteps').innerHTML=st.slice(0,-1).map(x=>`<li>${esc(x)}</li>`).join('');
  $('gAvoid').innerHTML='<b>Avoid:</b> '+esc(st[st.length-1]);
- $('gIng').innerHTML='';$('gSvg').style.display='';
- $('guide').classList.add('open');$('gClose').focus();
+ $('gVid').href='https://www.youtube.com/results?search_query='+encodeURIComponent('how to do '+e[0].replace(/ \(.*\)/,'')+' proper form');
+ $('gSvg').style.display='';$('gEx').hidden=false;
+ $('guide').classList.add('open');$('gClose').focus();$('guide').querySelector('.box').scrollTop=0;
  const svg=$('gSvg'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  cancelAnimationFrame(raf);
  const t0=performance.now();
  const frame=now=>{
-  const el=(now-t0)%2800,u=rm?(el<1400?0:1):(1-Math.cos(el/2800*2*Math.PI))/2;
-  svg.innerHTML=fig(tp,e[6],u);
+  const el=(now-t0)%3000,u=rm?(el<1500?0:1):(1-Math.cos(el/3000*2*Math.PI))/2;
+  svg.innerHTML=fig(tp,e[6],u,segs);
   raf=requestAnimationFrame(frame);
  };
  raf=requestAnimationFrame(frame);
 }
 function closeGuide(){cancelAnimationFrame(raf);$('gSvg').style.display='';$('guide').classList.remove('open')}
-function fig(tp,eq,u){
+function fig(tp,eq,u,segs){
+ segs=segs||new Set();
  const A=tp.a,B=tp.b,p=A.map((v,i)=>v+(B[i]-v)*u);
  const pt=i=>[p[i*2],p[i*2+1]];
  const [h,s,e,w,hp,k,f]=[0,1,2,3,4,5,6].map(pt);
  const k2=p.length>14?pt(7):[k[0]+4,k[1]],f2=p.length>14?pt(8):[f[0]+4,f[1]];
- const L=(a,b,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"${c?` class="${c}"`:''}/>`;
- let o=`<style>line{stroke:var(--ink);stroke-width:8;stroke-linecap:round}.bk{opacity:.4}.pr{stroke:var(--mut);stroke-width:5}.cb{stroke:var(--mut);stroke-width:2;stroke-dasharray:4 4}.pf{fill:var(--mut);opacity:.6}.arm{stroke:var(--blue);stroke-width:7}</style>`;
- if(!tp.nf)o+='<line x1="0" y1="194" x2="200" y2="194" class="pr"/>';
+ const SK='#c98e64',SKD='#a8714d',SH='#2f6fd0',SHD='#2457a6',PN='#30343b',PND='#24272c',HL='#d7261e';
+ const n=v=>v.toFixed(1),mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+ const L=(a,b,c,wd,op)=>`<line x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}" stroke="${c}" stroke-width="${wd}" stroke-linecap="round"${op?` opacity="${op}"`:''}/>`;
+ const C=(a,r,c,op)=>`<circle cx="${n(a[0])}" cy="${n(a[1])}" r="${r}" fill="${c}"${op?` opacity="${op}"`:''}/>`;
+ const glow=(seg,a,b,wd)=>segs.has(seg)?L(a,b,HL,wd-3,.6):'';
+ const leg=(hip,kn,ft,far)=>L(hip,kn,far?SKD:SK,15)+L(hip,mix(hip,kn,.5),far?PND:PN,17)+L(kn,ft,far?SKD:SK,11)+C(ft,6,'#1c1c1c')+(far?'':glow('thigh',hip,kn,15)+glow('shin',kn,ft,11));
+ const arm=(sh,el,wr,far)=>L(sh,el,far?SKD:SK,11)+L(sh,mix(sh,el,.45),far?SHD:SH,14)+L(el,wr,far?SKD:SK,9)+C(wr,5.5,far?SKD:SK)+(far?'':glow('upper',sh,el,11)+glow('fore',el,wr,9)+(segs.has('delt')?C(sh,7,HL,.6):''));
+ let o='';
+ if(!tp.nf)o+='<line x1="0" y1="194" x2="200" y2="194" stroke="var(--mut)" stroke-width="4"/>';
  o+=tp.p||'';
- if(tp.an)o+=L(w,tp.an,'cb');
- if(tp.fr){const m=x=>[200-x[0],x[1]];o+=L(m(s),m(e),'arm')+L(m(e),m(w),'arm')+L(m(hp),m(k),'bk')+L(m(k),m(f),'bk')+L([100,s[1]],[100,hp[1]])+L([100,s[1]],s)+L([100,hp[1]],hp)}
- else o+=L(hp,k2,'bk')+L(k2,f2,'bk')+L(s,hp);
- o+=L(hp,k)+L(k,f)+L(s,h)+L(s,e,'arm')+L(e,w,'arm');
- o+=`<circle cx="${h[0].toFixed(1)}" cy="${h[1].toFixed(1)}" r="12" fill="var(--ink)"/>`;
- if(eq==='bar')o+=`<circle cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" r="16" fill="var(--red)" stroke="var(--ink)" stroke-width="3"/>`;
- if(eq==='barhip')o+=`<circle cx="${hp[0].toFixed(1)}" cy="${(hp[1]-6).toFixed(1)}" r="16" fill="var(--red)" stroke="var(--ink)" stroke-width="3"/>`;
- if(eq==='db'){o+=`<rect x="${(w[0]-9).toFixed(1)}" y="${(w[1]-5).toFixed(1)}" width="18" height="10" rx="3" fill="var(--red)"/>`;if(tp.fr)o+=`<rect x="${(191-w[0]).toFixed(1)}" y="${(w[1]-5).toFixed(1)}" width="18" height="10" rx="3" fill="var(--red)"/>`}
- if(eq==='bag')o+=`<rect x="${(w[0]-12).toFixed(1)}" y="${(w[1]-6).toFixed(1)}" width="24" height="28" rx="6" fill="var(--blue)"/>`;
+ if(tp.an)o+=L(w,tp.an,'var(--mut)',2);
+ if(tp.fr){
+  const m=x=>[200-x[0],x[1]],ts=[100,s[1]],th=[100,hp[1]];
+  o+=arm(m(s),m(e),m(w),true)+leg(m(hp),m(k),m(f),true)+leg(hp,k,f,false);
+  o+=L(ts,th,SH,32)+L([th[0]-12,th[1]],[th[0]+12,th[1]],PN,18)+(segs.has('torso')?L(mix(ts,th,.12),mix(ts,th,.88),HL,14,.85):'')+L(ts,[100,h[1]+8],SK,10)+arm(s,e,w,false);
+  if(segs.has('delt'))o+=C(m(s),7,HL,.6);
+ } else {
+  o+=leg(hp,k2,f2,true);
+  o+=L(s,hp,SH,28)+C(hp,13,PN)+(segs.has('torso')?L(mix(s,hp,.12),mix(s,hp,.88),HL,13,.85):'')+(segs.has('hip')?C(hp,11,HL,.6):'');
+  o+=leg(hp,k,f,false)+L(s,mix(s,h,.6),SK,10);
+ }
+ o+=C(h,13,SK)+`<path d="M${n(h[0]-13)} ${n(h[1]-1)} a13 13 0 0 1 26 0 q-13 -6 -26 0z" fill="#3b2a20"/>`;
+ if(!tp.fr)o+=arm(s,e,w,false);
+ const plate=c=>`<circle cx="${n(c[0])}" cy="${n(c[1])}" r="17" fill="#3a3a3a" stroke="#777" stroke-width="3"/><circle cx="${n(c[0])}" cy="${n(c[1])}" r="4" fill="#999"/>`;
+ const db=c=>`<rect x="${n(c[0]-11)}" y="${n(c[1]-5)}" width="22" height="10" rx="3" fill="#3a3a3a"/><rect x="${n(c[0]-12)}" y="${n(c[1]-7)}" width="6" height="14" rx="2" fill="#555"/><rect x="${n(c[0]+6)}" y="${n(c[1]-7)}" width="6" height="14" rx="2" fill="#555"/>`;
+ if(eq==='bar')o+=plate(w);
+ if(eq==='barhip')o+=plate([hp[0],hp[1]-8]);
+ if(eq==='db'){o+=db(w);if(tp.fr)o+=db([200-w[0],w[1]])}
+ if(eq==='bag')o+=`<rect x="${n(w[0]-12)}" y="${n(w[1]-4)}" width="24" height="28" rx="6" fill="#4b5d3a"/>`;
  return o;
 }
 
@@ -736,7 +795,7 @@ const ingName={chk:'Chicken thighs',bf:'Lean ground beef',sal:'Salmon fillet',be
 function openRecipe(m,sc){
  const [title,kc,pr,ing]=M[m],[time,steps,tip]=RC[m];
  $('gTitle').textContent=title.replace(/ \(.*\)/,'');
- $('gSvg').style.display='none';
+ $('gSvg').style.display='none';$('gEx').hidden=true;$('gWorks').innerHTML='';
  let batch='';
  if(m==='bowl')batch=`<p class="mut">Sunday batch for 5 boxes: about ${Math.round(ing.chk*sc*5/50)*50} g chicken and ${Math.round(ing.rice*sc*5/25)*25} g dry rice.</p>`;
  $('gIng').innerHTML=`<p class="mut">${esc(time)} · ${Math.round(kc*sc)} kcal · ${Math.round(pr*sc)} g protein per serving</p><h4 style="margin:10px 0 4px">Ingredients (1 serving)</h4><ul style="margin:0 0 10px;padding-left:20px">${Object.keys(ing).map(id=>`<li>${esc(ingName[id])}: ${esc(fq(id,ing[id]*sc))}</li>`).join('')}</ul>${batch}<h4 style="margin:10px 0 4px">Method</h4>`;
