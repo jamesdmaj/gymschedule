@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Strict gym routine</title>
-<meta name="claude:search" content="A phone-style app with five pages, a random Spotify gym playlist picker, workouts by plan, by muscle group or at home, (Train, Eat, Shop, Progress, Me) and a red dumbbell logo. A strength training and muscle growth app with a weekly workout split, set-by-set logging, progressive overload targets and animated how-to guides for each exercise. It calculates calories and macros for a lean bulk, lays out a seven-day meal plan, builds a budget FreshCo grocery list with editable prices, and creates phone calendar reminders for gym, shopping and meal prep. Bold gym-plate red and blue on a chalk ground, like a workout log, meal planner and grocery list in one.">
+<meta name="claude:search" content="A phone-style app with five pages, a random Spotify gym playlist picker, workouts by plan, by muscle group or at home, (Train, Eat, Shop, Progress, Me) and a red dumbbell logo. A strength training and muscle growth app with a weekly workout split, set-by-set logging, progressive overload targets and animated how-to guides for each exercise. It calculates calories and macros for a lean bulk, lays out a seven-day meal plan with dairy-free and meat-free options, builds a budget FreshCo grocery list with editable prices, and creates phone calendar reminders for gym, shopping and meal prep. Bold gym-plate red and blue on a chalk ground, like a workout log, meal planner and grocery list in one.">
 <meta name="theme-color" content="#d7261e">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -146,6 +146,10 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
 .meal input{width:28px;height:28px;min-height:28px;accent-color:var(--red);margin:auto}
 .meal small{color:#555;display:block;font-size:14px}
 .meal .k{font-weight:700;text-align:right;font-size:15px;white-space:nowrap}
+.diet{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+.diet span{font-weight:700;margin-right:4px}
+.diet button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.6)}
+.diet button[aria-pressed=true]{background:#fff;color:var(--blue)}
 .rcp{min-height:36px;padding:4px 12px;margin-top:6px;font-size:14px;background:var(--red);color:#fff}
 .prog{height:14px;background:rgba(255,255,255,.2);border-radius:7px;overflow:hidden;margin:6px 0 16px}
 .prog i{display:block;height:100%;background:#fff;width:0}
@@ -153,6 +157,8 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
 <section id="fuel">
   <div class="w">
     <h2>What to eat today</h2>
+    <div class="diet" role="group" aria-label="Diet filters"><span>Diet</span><button id="dDF" aria-pressed="false">Dairy-free</button><button id="dMF" aria-pressed="false">Meat-free</button></div>
+    <p class="mut" id="dietNote"></p>
     <p class="mut" id="fuelNote"></p>
     <div class="big" id="macros"></div>
     <h3 style="font-size:22px;margin-bottom:4px" id="todayMealsH">Today's meals</h3>
@@ -197,6 +203,7 @@ nav.tabbar a[aria-current=page]{color:var(--red)}
 <section id="s-shop">
   <div class="w">
     <h2>FreshCo shopping list</h2>
+    <p class="mut" id="shopDiet"></p>
     <div class="shopTop">
       <div><span class="mut">This week's trip, estimated</span><div class="tot" id="tripTot">$0</div><span class="mut" id="avgTot"></span></div>
       <label class="mut">Budget mode<select id="budget"><option value="0">Standard (salmon twice a week)</option><option value="1">Cheapest (chicken instead of salmon, no edamame)</option></select></label>
@@ -650,7 +657,13 @@ const I={
  pb:['Natural peanut butter','Pantry',1000,'1 kg jar',5.99],
  soy:['Soy sauce','Pantry',1000,'1 L bottle',3.49],
  hon:['Liquid honey','Pantry',500,'500 g',5.99],
- whey:['Whey protein (Costco, Bulk Barn or online)','Elsewhere',900,'2 lb tub',44.99]
+ whey:['Whey protein (Costco, Bulk Barn or online)','Elsewhere',900,'2 lb tub',44.99],
+ soym:['Unsweetened soy milk','Dairy and eggs',1890,'1.89 L carton',4.49],
+ syog:['Plain soy yogurt','Dairy and eggs',650,'650 g tub',5.49],
+ chick:['Canned chickpeas','Pantry',1,'540 ml can',1.49],
+ coco:['Light coconut milk','Pantry',1,'400 ml can',1.99],
+ curry:['Curry powder','Pantry',100,'small jar',2.99],
+ vpro:['Plant protein powder (Costco, Bulk Barn or online)','Elsewhere',900,'2 lb tub',49.99]
 };
 const M={
  oats:['Overnight oats: oats, milk, whey, banana',620,45,{oat:80,milk:250,whey:30,ban:1}],
@@ -663,7 +676,15 @@ const M={
  tchk:['Teriyaki chicken thighs, rice, bok choy',700,48,{chk:180,rice:75,bok:1,soy:15,hon:10,gon:1}],
  nood:['Chicken and veg noodle stir-fry',720,48,{chk:180,nood:100,veg:150,soy:15,gg:1,gon:1}],
  beef:['Beef and broccoli with rice',730,45,{bf:180,rice:75,broc:150,soy:15,gg:1}],
- tofu:['Tofu and egg fried rice',650,35,{tofu:1,egg:2,rice:75,veg:100,soy:15,gon:1}]
+ tofu:['Tofu and egg fried rice',650,35,{tofu:1,egg:2,rice:75,veg:100,soy:15,gon:1}],
+ oatsDF:['Overnight oats: oats, soy milk, plant protein, banana',610,42,{oat:80,soym:250,vpro:30,ban:1}],
+ eggbDF:['3 eggs, 2 slices toast, banana, glass of soy milk',630,35,{egg:3,brd:2,ban:1,soym:250}],
+ snackDF:['Soy yogurt, frozen berries, drizzle of honey',230,12,{syog:200,ber:70,hon:10}],
+ shakeDF:['Shake: plant protein, soy milk, peanut butter, oats',450,38,{vpro:30,soym:300,pb:30,oat:30}],
+ tbowl:['Teriyaki tofu rice bowl with veg and edamame (Sunday prep)',620,36,{tofu:.5,rice:75,veg:100,eda:60,soy:15,hon:10,gg:1}],
+ ttofu:['Crispy teriyaki tofu, rice, bok choy, edamame',680,36,{tofu:.5,rice:75,bok:1,eda:60,soy:15,hon:10,gon:1}],
+ tnood:['Tofu and veg noodle stir-fry',690,34,{tofu:.5,nood:100,veg:150,soy:15,gg:1,gon:1}],
+ cbroc:['Chickpea and broccoli coconut curry with rice',700,28,{chick:.5,broc:150,coco:.25,curry:5,rice:75,eda:60,gg:1}]
 };
 const RC={
  oats:['5 min, the night before',['Put the oats and whey in a jar or container and stir them dry so the whey doesn\'t clump.','Pour in the milk and stir well.','Slice in half the banana, seal, and refrigerate overnight. It keeps 2 days.','In the morning, top with the rest of the banana. Eat cold, or microwave 1–2 minutes.'],'Make 2 at once to save time.'],
@@ -676,6 +697,14 @@ const RC={
  tchk:['25 min',['Start the rice, or reheat prepped rice.','Pan-fry whole chicken thighs in a little oil on medium for 6–7 minutes per side, until cooked to 74°C (165°F) inside with clear juices.','Add the soy sauce and honey for the last minute and turn the chicken to glaze it.','Halve the bok choy and stir-fry or steam it for 3 minutes.','Slice the chicken and serve over the rice with the bok choy.'],'Thighs stay juicy even if slightly overcooked, which makes them hard to mess up.'],
  nood:['20 min',['Cook the noodles as the pack says, then drain and rinse.','Slice the chicken thinly and stir-fry in oil on high for 5–6 minutes until cooked to 74°C (165°F), with no pink.','Add the garlic, ginger and frozen veg and fry 3–4 minutes.','Add the noodles, soy sauce and a splash of water. Toss for 1–2 minutes.','Top with sliced green onion.'],'A teaspoon of chili flakes or sriracha adds heat for almost no calories.'],
  beef:['20 min',['Start the rice, or reheat prepped rice.','Brown the beef in a hot pan, breaking it up, for 6–8 minutes until no pink remains and it reaches 71°C (160°F). Drain off extra fat.','Add the garlic, ginger, frozen broccoli and 2 tbsp water. Cover for 4 minutes.','Stir in the soy sauce and serve over the rice.'],'A teaspoon of honey in the sauce makes it taste like takeout.'],
+ oatsDF:['5 min, the night before',['Put the oats and plant protein in a jar and stir them dry so the powder doesn\'t clump.','Pour in the soy milk and stir well.','Slice in half the banana, seal, and refrigerate overnight. It keeps 2 days.','In the morning, top with the rest of the banana. Eat cold, or microwave 1–2 minutes.'],'Soy milk has close to the protein of dairy milk. Almond and oat milk have very little.'],
+ eggbDF:['10 min',['Put the bread in the toaster. Check the label: most sliced bread is dairy-free.','Heat a non-stick pan on medium with a little oil.','Scramble the eggs gently for 2–3 minutes until set with no runny white.','Serve on the toast with the banana and a glass of soy milk.'],'Cook in oil instead of butter to keep it dairy-free.'],
+ snackDF:['2 min',['Spoon the soy yogurt into a bowl.','Add the frozen berries. Leave 5 minutes to soften, or microwave 30 seconds.','Drizzle with the honey.'],'Soy yogurt has much less protein than Greek yogurt. Add a spoon of plant protein or a handful of edamame to make up for it.'],
+ shakeDF:['3 min',['Put the soy milk in the blender first, then the plant protein, peanut butter and oats.','Blend for 30–45 seconds until smooth.','No blender? Use a shaker bottle and skip the oats.'],'Pea and soy protein blends mix smoother than pea alone.'],
+ tbowl:['40 min for 5 boxes, on Sunday',['Rice: rinse it, add 1.5 cups of water per cup of rice, boil, then cover on the lowest heat for 15 minutes and rest 10.','Press the tofu for 10 minutes between paper towels under a heavy pan, then cut into cubes.','Teriyaki sauce: mix the soy sauce, honey, and grated garlic and ginger.','Fry the tofu in a little oil on medium-high for 8–10 minutes until golden on all sides. Add the sauce for the last minute until sticky. Or bake at 200°C (400°F) for 25 minutes, turning once.','Microwave the frozen veg and edamame for 4–5 minutes.','Divide into 5 containers, cool, and refrigerate within 2 hours.'],'Eat fridge boxes within 3 days. Freeze the Thursday and Friday boxes and move each to the fridge the night before. Reheat until steaming hot.'],
+ ttofu:['25 min',['Start the rice, or reheat prepped rice.','Press the tofu for 10 minutes, cut into slabs or cubes, and toss in a teaspoon of cornstarch if you have it for extra crunch.','Fry in oil on medium-high for 8–10 minutes until crisp and golden.','Add the soy sauce and honey for the last minute and toss to glaze.','Stir-fry or steam the halved bok choy for 3 minutes and microwave the edamame for 3 minutes.'],'Pressing out the water is what makes tofu crispy instead of soggy.'],
+ tnood:['20 min',['Cook the noodles as the pack says, then drain and rinse.','Press and cube the tofu, then fry in oil on high for 8 minutes until golden. Set aside.','In the same pan, fry the garlic, ginger and frozen veg for 3–4 minutes.','Add the noodles, tofu, soy sauce and a splash of water. Toss for 1–2 minutes.','Top with sliced green onion.'],'Check the noodle pack: most dried udon and lo mein are egg-free and dairy-free, but some contain egg.'],
+ cbroc:['25 min',['Start the rice, or reheat prepped rice.','Fry the garlic, ginger and curry powder in a little oil for 1 minute until fragrant.','Add the drained chickpeas, coconut milk and frozen broccoli. Simmer for 8–10 minutes until the broccoli is tender and the sauce thickens.','Microwave the edamame for 3 minutes and stir it in. Season with salt.','Serve over the rice.'],'Cook the whole can of chickpeas and coconut milk and keep the second portion for tomorrow\'s lunch.'],
  tofu:['20 min',['Press the tofu for 10 minutes between paper towels under a heavy pan, then cut into cubes.','Fry the tofu in oil on medium-high for about 8 minutes until golden, then set aside.','Scramble the eggs in the same pan, add the frozen veg and fry 3 minutes.','Add cold rice and fry 4 minutes until hot.','Return the tofu, add the soy sauce and green onion, and toss.'],'Use rice cooked the day before. Fresh rice turns mushy.']
 };
 const fq=(id,q)=>{const r=v=>Math.round(v),h=v=>(Math.round(v*2)/2).toString().replace('.5','½').replace(/^0½/,'½');
@@ -690,14 +719,20 @@ const fq=(id,q)=>{const r=v=>Math.round(v),h=v=>(Math.round(v*2)/2).toString().r
  if(id==='hon')return h(q/7)+' tsp';
  if(id==='egg')return Math.max(1,r(q))+'';
  if(id==='ban')return h(q)+'';
- if(id==='tofu')return h(q)+' block';
+ if(id==='tofu')return h(q)+' block (about '+r(q*350/5)*5+' g)';
  if(id==='bok')return '½ bunch';
  if(id==='brd')return Math.max(1,r(q))+' slices';
  if(id==='gon')return '1–2 stalks';
  if(id==='gg')return '1 clove garlic and a thumb of ginger';
+ if(id==='soym')return r(q/10)*10+' ml (about '+h(q/250)+' cup)';
+ if(id==='syog')return r(q/5)*5+' g';
+ if(id==='vpro')return h(q/30)+' scoop';
+ if(id==='chick')return h(q)+' can, drained';
+ if(id==='coco')return h(q*4)+' quarter-can (about '+r(q*400)+' ml)';
+ if(id==='curry')return '1–2 tsp';
  return r(q)+'';
 };
-const ingName={chk:'Chicken thighs',bf:'Lean ground beef',sal:'Salmon fillet',ber:'Frozen berries',veg:'Frozen stir-fry veg',broc:'Frozen broccoli',eda:'Frozen edamame',yog:'Greek yogurt',nood:'Dried noodles',rice:'Rice',oat:'Oats',milk:'Milk',pb:'Peanut butter',whey:'Whey',soy:'Soy sauce',hon:'Honey',egg:'Eggs',ban:'Banana',tofu:'Firm tofu',bok:'Bok choy',brd:'Bread',gon:'Green onion',gg:'Garlic and ginger'};
+const ingName={chk:'Chicken thighs',bf:'Lean ground beef',sal:'Salmon fillet',ber:'Frozen berries',veg:'Frozen stir-fry veg',broc:'Frozen broccoli',eda:'Frozen edamame',yog:'Greek yogurt',nood:'Dried noodles',rice:'Rice',oat:'Oats',milk:'Milk',pb:'Peanut butter',whey:'Whey',soy:'Soy sauce',hon:'Honey',egg:'Eggs',ban:'Banana',tofu:'Firm tofu',bok:'Bok choy',brd:'Bread',gon:'Green onion',gg:'Garlic and ginger',soym:'Soy milk',syog:'Soy yogurt',vpro:'Plant protein powder',chick:'Chickpeas',coco:'Light coconut milk',curry:'Curry powder'};
 function openRecipe(m,sc){
  const [title,kc,pr,ing]=M[m],[time,steps,tip]=RC[m];
  $('gTitle').textContent=title.replace(/ \(.*\)/,'');
@@ -711,7 +746,9 @@ function openRecipe(m,sc){
 }
 const SLOT=['Breakfast','Lunch','Snack','Shake','Dinner'];
 const WK=[['oats','bowl','snack','shake','sal'],['oats','bowl','snack','shake','nood'],['oats','bowl','snack','shake','beef'],['oats','bowl','snack','shake','sal'],['oats','bowl','snack','shake','nood'],['eggb','frice','snack','shake','beef'],['eggb','frice','snack','shake','tofu']];
-const dayMeals=d=>WK[d].map(m=>S.budget==='1'&&m==='sal'?'tchk':m);
+const SUBS={mf:{bowl:'tbowl',sal:'ttofu',tchk:'ttofu',nood:'tnood',beef:'cbroc'},df:{oats:'oatsDF',eggb:'eggbDF',snack:'snackDF',shake:'shakeDF'}};
+const dayMeals=d=>WK[d].map(m=>{if(S.budget==='1'&&m==='sal')m='tchk';if(S.mf&&SUBS.mf[m])m=SUBS.mf[m];if(S.df&&SUBS.df[m])m=SUBS.df[m];return m});
+const dietLabel=()=>[S.df&&'dairy-free',S.mf&&'meat-free'].filter(Boolean).join(' and ');
 
 function bwKg(){return S.unit==='kg'?+S.bw:+S.bw*0.4536}
 function targets(){
@@ -732,6 +769,12 @@ function drawFuel(){
  const kc=ate.reduce((a,i)=>a+M[ms[i]][1]*sc,0),pr=ate.reduce((a,i)=>a+M[ms[i]][2]*sc,0);
  $('eatenTxt').textContent=`Eaten so far: ${Math.round(kc)} of ${T0.cal} kcal, ${Math.round(pr)} of ${T0.p} g protein`;
  $('eatenBar').style.width=Math.min(100,kc/T0.cal*100)+'%';
+}
+function drawDiet(){
+ $('dDF').setAttribute('aria-pressed',!!S.df);$('dMF').setAttribute('aria-pressed',!!S.mf);
+ const l=dietLabel();
+ $('dietNote').textContent=l?`Meal plan, recipes and shopping list are ${l}.${S.df||S.mf?' Plant protein is lower per meal, so check the protein total and use the shake to fill any gap.':''}`:'Turn on a filter to swap in dairy-free or meat-free meals.';
+ $('shopDiet').textContent=l?`List built for your ${l} meal plan.`:'';
 }
 function drawWeek(){
  $('wkChips').innerHTML=DAYN.map((n,i)=>`<button aria-pressed="${i===wkSel}" data-d="${i}">${n}${i===di()?' •':''}</button>`).join('');
@@ -846,7 +889,7 @@ function route(){
  window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-function all(){drawTabs();drawDay();drawFuel();drawWeek();drawShop();drawWeights();drawHist();headline();updLinks()}
+function all(){drawDiet();drawTabs();drawDay();drawFuel();drawWeek();drawShop();drawWeights();drawHist();headline();updLinks()}
 
 // ---------- Events
 ['unit','bw','ht','age','sex','days','act'].forEach(f=>{$(f).value=S[f];$(f).addEventListener('change',()=>{
@@ -861,6 +904,7 @@ all();drawRem();drawMusic();route();
 })});
 
 $('budget').value=S.budget;$('cap').value=S.cap;
+['dDF','dMF'].forEach(id=>$(id).addEventListener('click',()=>{const k=id==='dDF'?'df':'mf';S[k]=!S[k];S.eaten={};S.ticks={};save();drawDiet();drawFuel();drawWeek();drawShop()}));
 $('budget').addEventListener('change',e=>{S.budget=e.target.value;save();drawFuel();drawWeek();drawShop()});
 $('cap').addEventListener('input',e=>{S.cap=e.target.value;save();drawShop()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(S.mode==='muscle')S.mg=i;else if(S.mode==='home')S.hw=i;else S.day=i;save();drawTabs();drawDay();headline()});
